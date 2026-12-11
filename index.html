@@ -1945,6 +1945,22 @@ function wxLoad(w) {
   return { wind: clamp((ew - 10) / 10, 0, 1.5), rain: clamp((w.rain || 0) / 0.25, 0, 1.2) * likely, snow: clamp((w.snow || 0) / 0.5, 0, 1.2), cold: ok(w.t) ? clamp((32 - w.t) / 20, 0, 1) : 0 };
 }
 const wxRough = w => { const L = wxLoad(w); return !!L && L.wind + L.rain + L.snow + L.cold >= 0.3; };
+/* What rough weather really costs each position, in points per unit of wxLoad. Two independent measurements agree.
+   The replay's 7,630 player-weeks (2025 weeks 2-18 and 2026 weeks 1-13, `python3 scripts/backtest/analyze.py ctxfit`)
+   say a full unit of weather takes 2.83 ±0.65 from a quarterback and 1.34 ±0.28 from a receiver, with week-blocked
+   bootstrap intervals so that the players of one game count as one event rather than fifteen. Fitting it on one
+   season and measuring the other lowered error both ways (5.002 → 4.986 and 5.008 → 4.970 points of mean error); no
+   fixed allowance for a big underdog or a low-scoring game managed that, because the two seasons disagreed about
+   those, so they are not here. The site's own frozen live forecasts for the ten played 2026 weeks
+   (`python3 scripts/backtest/analyze.py wxlive`) say the same about the trained numbers users are actually shown:
+   2.67 ±1.18 for a quarterback, 1.23 ±0.56 for a receiver, 0.78 ±0.46 for a tight end. The model's own wind and
+   temperature features are not doing this work either. A running back (0.31 ±0.34 across the replay, and the wrong
+   sign in half the seasons) and a kicker (0.61 ±0.40, and 0.07 ±0.84 live) are indistinguishable from no effect, so
+   nothing is taken off for them: rough weather is when a team runs more, not when a back scores less. Only a trained
+   number is corrected; a classic-path number keeps wxFactor above, which is far smaller than this and known to be
+   too small. */
+const WX_FIX = { QB: 2.8, WR: 1.3, TE: 0.75 };
+const wxPenalty = (pos, g) => { const k = WX_FIX[pos]; if (!k) return 0; const s = siteOf(g); if (!s || covered(s)) return 0; const L = wxLoad(D.wx?.[g.id]); return L ? -k * (L.wind + L.rain + L.snow + L.cold) : 0; };
 // a few words for the matchup line under each player
 function wxTag(g) {
   const s = siteOf(g); if (!s) return '';
@@ -2545,7 +2561,12 @@ function evalPlayer(id) {
   for (const f of r.factors) f.eff = f.pct * r.share;
   // the work a teammate who may sit would leave (mateBumpOf), on top of his own projection
   const mb = r.cont || role?.kind === 'backup' || r.locked ? null : mateBumpOf(id, g);
-  if (mb) { r.mateBump = mb; r.mean += mb.pts; }
+   if (mb) { r.mateBump = mb; r.mean += mb.pts; }
+   // and what the weather really costs this position (WX_FIX). Only a trained number: the classic path has wxFactor.
+   // It goes in here, before the range and the chance to play are derived, so the likely range moves with it, and a
+   // projection never goes below zero for it.
+   const wxp = r.trained ? wxPenalty(pos, g) : 0;
+   if (wxp) { r.wxFix = Math.max(wxp, -r.mean); r.mean += r.wxFix; }
   const n = h?.n || 0, dsd = CV[pos] * Math.max(r.mean, 3);
   r.sd = r.trained?.sd != null ? r.trained.sd * (r.trained.ppr > 0 ? clamp(r.base / r.trained.ppr, 0.5, 1.5) : 1)
     : SD_SCALE * Math.sqrt(((n > 1 ? n * h.sd ** 2 : 0) + 3 * dsd ** 2) / ((n > 1 ? n : 0) + 3)) * (r.newStaff ? 1.1 : 1);

@@ -252,7 +252,7 @@ test('matchup strength stays within ±20%', () => {
 test('matchup factors move only the scoring-average part, never Sleeper\'s projection', () => {
   // a player on the injury report: his number if he plays (before PLAY_K), which the chance to play then scales
   // and less the work a teammate who may sit would leave him (mateBumpOf), which isn't a matchup factor
-  const pre = r => (r.mix ? r.mIf / (ev('PLAY_K')[ev('injTag')(r.inj)] ?? 1) : r.mean) - (r.mateBump?.pts ?? 0);
+  const pre = r => (r.mix ? r.mIf / (ev('PLAY_K')[ev('injTag')(r.inj)] ?? 1) : r.mean) - (r.mateBump?.pts ?? 0) - (r.wxFix ?? 0);
   setup(); const bad = modelled().filter(r => !r.cont).filter(r => { const avgPart = r.base - r.projPart, want = r.projPart + (avgPart > 0 ? avgPart * r.mult : avgPart); return Math.abs(pre(r) - want) > 1e-9 || Math.abs(pre(r) - r.base) > Math.abs(avgPart) * 0.2 + 1e-9; });
   return !bad.length || bad.slice(0, 5).map(r => `${r.u.name}: base ${r.base.toFixed(1)}, mean ${r.mean.toFixed(1)}`).join(', ');
 });
@@ -275,6 +275,35 @@ test('weather icons match the forecast, by day and by night', () => {
     const bad = want.filter(([gm, w]) => icons(gm).join() !== w);
     return !bad.length || bad.map(([gm, w]) => `${gm.id}: ${icons(gm).join() || 'none'}, want ${w || 'none'}`).join('; ');
   } finally { D.wx = saved; }
+});
+
+test('rough weather takes points off a trained quarterback and leaves the running back beside him alone', () => {
+  const WX = ev('WX_FIX');
+  if (!(WX.QB > WX.WR && WX.WR > WX.TE && WX.TE > 0 && !WX.RB && !WX.K && !WX.DEF)) return `table ${JSON.stringify(WX)}`;
+  return withTrained(() => {
+    const D = ev('D'), pen = ev('wxPenalty');
+    // how hard the weather is for one game, the way the site measures it: 0 indoors, the wxLoad sum outdoors
+    const load = g => { const s = ev('siteOf')(g); if (!s || ev('covered')(s)) return 0; const L = ev('wxLoad')(D.wx?.[g.id]); return L ? L.wind + L.rain + L.snow + L.cold : 0; };
+    setup();
+    const outdoor = g => { const s = ev('siteOf')(g); return !!s && !ev('covered')(s); };
+    const two = pos => Object.keys(D.M).filter(id => { const r = D.M[id]; return r.pos === pos && r.trained && r.status === 'ok' && r.game?.state === 'pre' && !r.role && !r.mateBump && !r.cont && !r.u.inj; });
+    const qid = two('QB').find(id => outdoor(M(id).game));
+    if (!qid) return `no trained quarterback with an outdoor pregame game (outdoors this week: ${[...new Set(Object.values(D.M).filter(r => outdoor(r.game)).map(r => `${r.T} at ${r.O}`))].join(', ') || 'none'})`;
+    const gid = M(qid).game.id, was = D.wx?.[gid];
+    const rb = two('RB').find(id => M(id).game.id === gid);
+    const before = { qb: M(qid).mean, rb: rb ? M(rb).mean : null, l0: load(M(qid).game) };
+    try {
+      D.wx = { ...D.wx, [gid]: { code: 3, wind: 22, gust: 28, rain: 0.5, t: 18 } }; setup();
+      const l1 = load(M(qid).game); if (Math.abs(l1 - before.l0) < 0.5) return `the storm did not register (load ${before.l0} → ${l1})`;
+      const wantQb = -WX.QB * (l1 - before.l0), gotQb = M(qid).mean - before.qb;
+      if (Math.abs(gotQb - wantQb) > 0.02) return `quarterback moved ${gotQb.toFixed(2)}, the table says ${wantQb.toFixed(2)} (load ${before.l0.toFixed(2)} → ${l1.toFixed(2)})`;
+      if (before.rb != null) { const gotRb = M(rb).mean - before.rb; if (Math.abs(gotRb) > 1e-6) return `running back in the same storm moved ${gotRb.toFixed(2)}`; }
+      if (pen('K', M(qid).game) !== 0 || pen('RB', M(qid).game) !== 0 || pen('DEF', M(qid).game) !== 0) return 'a position outside the table was corrected';
+      const dome = ev('D').G?.find?.(g => ev('covered')(ev('siteOf')(g))) || Object.values(D.M).map(r => r.game).find(g => g && ev('covered')(ev('siteOf')(g)));
+      if (dome && pen('QB', dome) !== 0) return 'a dome game was corrected';
+      return true;
+    } finally { D.wx = was === undefined ? { ...D.wx, [gid]: undefined } : { ...D.wx, [gid]: was }; setup(); }
+  });
 });
 
 /* ---------- Phase 5: probabilities and calibration ---------- */
