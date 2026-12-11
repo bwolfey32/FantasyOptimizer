@@ -3361,6 +3361,16 @@ const STREAM_H = 3;   // weeks a kicker or D/ST move counts (computeWaivers)
    and the rest as the gain that week would be with everyone playing his usual week (computeWaivers). Not the window's
    first week, the lineup you set next: a starter on bye then needs a fill-in now. */
 const BYE_W = 0.35;
+/* What a move of each kind actually delivered. Replaying the live page over 30 weeks and 13 rosters (scripts/backtest/:
+   2025 weeks 2-18, every 2026 week to 13) turns each recommended move's window gain into the lineup points the lineup
+   really made. A TE add promised +6.3 and gained +2.7 across 87 moves, helping 46% of the time, and the size of the
+   promise barely predicted the result (r 0.08). An RB add promised +7.4 and gained +5.4 across 67 (51%). Quarterbacks
+   (+9.9 promised, +11.4 gained, 76%), receivers (+6.5, +8.5, 70%) and defenses (+4.5, +7.2, 69%) did at least what was
+   promised, so nothing here ever inflates a number. The same replay caps the confidence word: a TE promise carries
+   almost no information about what follows, and an RB promise about half as much as a QB one. */
+const REALIZE = { TE: 0.43, RB: 0.73 };
+const REALIZE_CONF = { TE: 'low', RB: 'medium' };
+const CONF_RANK = { low: 0, medium: 1, high: 2 };
 /* Waiver priority (m.priority) is the order moves are listed in. It starts from the ranked lineup gain (score) and adds a
    share of the upside (UPS_W of the gap between the likely-high gain and the expected one, more for a rising role) and
    extra weight on the fantasy playoffs (PO_W of the gain in weeks PO_WEEKS). The gain shown is always the expected lineup
@@ -3593,7 +3603,7 @@ function computeWaivers() {
     .sort((a, b) => b[1] - a[1]).forEach(([id], i) => { posRank[id] = i + 1; });
   for (const f of cand) {
     let best = null, bestSame = null;
-    const fp = posOf(f), single = fp === 'K' || fp === 'DEF';
+    const fp = posOf(f), single = fp === 'K' || fp === 'DEF', rz = REALIZE[fp] || 1;
     // kickers and D/STs are streamed on matchups, so their moves count only the next few weeks, whatever the window
     const h = single ? Math.min(H, STREAM_H) : H;
     // a kicker or defense when you already have one: swap it for yours, or take an open roster spot; never drop a
@@ -3612,22 +3622,25 @@ function computeWaivers() {
       // hz, near and later are the lineup points the move adds (shown): each week, your best lineup with the move minus
       // without it, so a bye is just a week he can't start and the optimizer fills the slot (no penalty on top); the *Adj sums rank it, with a week touched by a
       // bye counting BYE_W of its gain and the rest its gain with no one on bye: a bye is a short absence, not a player's value
-      let hz = 0, near = 0, later = 0, hzAdj = 0, nearAdj = 0, laterAdj = 0, depLost = 0; const starts = [], wd = [];
+      let hz = 0, near = 0, later = 0, hzAdj = 0, nearAdj = 0, laterAdj = 0, depLost = 0, hzRaw = 0; const starts = [], wd = [];
       for (let wi = 0; wi < weeks.length; wi++) {
-        const L2 = bestLineup(nr, wi, V, slotsAt(wi), RW[wi], HCW), diff = (L2.total + L2.depth) - (base[wi].total + base[wi].depth);
+        const L2 = bestLineup(nr, wi, V, slotsAt(wi), RW[wi], HCW), raw = (L2.total + L2.depth) - (base[wi].total + base[wi].depth);
+        // what history says a move at this position actually delivers (REALIZE), applied here so the shown gain, its
+        // likely range, the confidence word and the order moves come in all tell the same story
+        const diff = raw * rz;
         let adj = diff;
         if ((d && onBye(d, wi)) || byeIds.some(id => onBye(id, wi))) {
           const LN = bestLineup(nr, wi, VN, slotsAt(wi), RW[wi], HCW), bN = baseNAt(wi);
-          adj = BYE_W * diff + (1 - BYE_W) * ((LN.total + LN.depth) - (bN.total + bN.depth));
+          adj = BYE_W * diff + (1 - BYE_W) * ((LN.total + LN.depth) - (bN.total + bN.depth)) * rz;
         }
-        if (wi < h) { hz += diff; hzAdj += adj; wd.push(diff); if (wi < 2) { near += diff; nearAdj += adj; } depLost += base[wi].depth - L2.depth; const st = L2.starters.find(s => s[1] === f); if (st) starts.push([weeks[wi], st[0].label || st[0].k]); }
+        if (wi < h) { hz += diff; hzRaw += raw; hzAdj += adj; wd.push(diff); if (wi < 2) { near += diff; nearAdj += adj; } depLost += base[wi].depth - L2.depth; const st = L2.starters.find(s => s[1] === f); if (st) starts.push([weeks[wi], st[0].label || st[0].k]); }
         else { later += diff; laterAdj += adj; }
       }
       // Ranked by the window's lineup points (byes counting little, injuries in full) plus the usual-lineup gain over the
       // same weeks, so an upgrade at a weak spot beats a one-week patch. "window": later weeks just break ties; "blend"
       // adds a third of the value after the window, but only for a move that doesn't cost points in the window (never for
       // a kicker or D/ST: you'll stream another by then).
-      const score = hzAdj + strength * h + (longTerm && !single && hzAdj >= 0 ? 0.35 : 0.001) * laterAdj, mv = { f, d, hz, hzAdj, wd, near, nearAdj, later, laterAdj, strength, score, starts, depLost, H: h, handcuff: HCW[f] ? handcuffOf(f) : null };
+      const score = hzAdj + strength * h + (longTerm && !single && hzAdj >= 0 ? 0.35 : 0.001) * laterAdj, mv = { f, d, hz, hzRaw, hzAdj, wd, near, nearAdj, later, laterAdj, strength, score, starts, depLost, H: h, handcuff: HCW[f] ? handcuffOf(f) : null };
       // for the reason: how often the dropped player would start in the window, and whether the pickup's starts fill in
       // for a bye or an injury at his position (a teammate worth nothing that week) or are matchup plays
       if (d) mv.dStarts = base.slice(0, h).filter(b => b.starters.some(s => s[1] === d)).length;
@@ -3655,9 +3668,12 @@ function computeWaivers() {
        least half the window, medium when it keeps a third, low otherwise. */
     {
       const rel = 0.8416 * levelSE(f), nr = roster.filter(x => x !== best.d).concat(f);
-      const gainAt = k => { const Vk = Object.assign({}, V, { [f]: V[f].map(x => x * k) }); let g = 0; for (let wi = 0; wi < h; wi++) { const L2 = bestLineup(nr, wi, Vk, slotsAt(wi), RW[wi], HCW); g += (L2.total + L2.depth) - (base[wi].total + base[wi].depth); } return g; };
+      const gainAt = k => { const Vk = Object.assign({}, V, { [f]: V[f].map(x => x * k) }); let g = 0; for (let wi = 0; wi < h; wi++) { const L2 = bestLineup(nr, wi, Vk, slotsAt(wi), RW[wi], HCW); g += (L2.total + L2.depth) - (base[wi].total + base[wi].depth); } return g * rz; };
       best.gainLo = Math.min(best.hz, gainAt(Math.max(0, 1 - rel))); best.gainHi = Math.max(best.hz, gainAt(1 + rel));
       best.conf = best.gainLo <= 0 ? 'low' : best.gainLo >= 0.6 * best.hz && best.starts.length >= h / 2 ? 'high' : best.gainLo >= 0.3 * best.hz ? 'medium' : 'low';
+      // a TE promise carries almost nothing with it (r 0.08 against what the lineup went on to score), so no TE move is
+      // ever called high, and an RB move never higher than medium (REALIZE_CONF)
+      const cap = REALIZE_CONF[fp]; if (cap && CONF_RANK[best.conf] > CONF_RANK[cap]) best.conf = cap;
       const po = best.wd.reduce((a, g, wi) => a + (weeks[wi] >= PO_WEEKS[0] && weeks[wi] <= PO_WEEKS[1] ? Math.max(0, g) : 0), 0);
       best.poGain = po;
       best.priority = best.score + (roleChgOf(f)?.dir === 'up' ? UPS_W.rising : UPS_W.base) * (best.gainHi - best.hz) + PO_W * po;
@@ -5408,6 +5424,8 @@ function pCall(id, r) {
   if (state.roster.includes(id)) {
     if (!r) return 'On your roster, with no projection this week.';
     const { starters } = optimize(), s = starters.find(x => x.r?.id === id);
+    // a player whose game has started stays where his league put him, out or not, so say that rather than "start him"
+    if (s && r.status !== 'ok') return `<strong>Already in your lineup.</strong> ${nm} can’t play this week (${esc(outText(r))}), and his game has already started, so there’s nothing left to change. <a href="#lineup" data-tab="lineup">See your lineup</a>`;
     if (s) return `<strong>Start him.</strong> ${nm} is in Benny’s lineup at ${esc(s.slot.label || s.slot.k)} this week. <a href="#lineup" data-tab="lineup">See your lineup</a>`;
     if (r.status !== 'ok') return `<strong>On your bench:</strong> ${esc(outText(r))}.`;
     const ahead = starters.filter(x => x.r && x.slot.elig.includes(r.pos)).sort((a, b) => a.r.mean - b.r.mean)[0];
@@ -6532,6 +6550,15 @@ function viewCompare() {
       <div class="pick-main"><div class="pick-who">${playerIdentity(w.u, { size: 'lg', name: `Start ${esc(w.u.name)}`, nameCls: 'pick-name', subCls: 'small muted', line: `over ${esc(l.u.name)} · ${posLabel(w.pos)} · ${w.T || 'FA'}` })}</div>
         <div class="pick-stat"><span class="num">${f1(w.mean)}</span><span class="small muted">projected pts</span></div></div>
       <ul class="pick-why"><li>${esc(`${l.u.name} won’t play this week: ${why}`)}</li>${/^(questionable|doubtful)/i.test(w.inj || '') ? `<li>${newsLinked(esc(`${w.u.name} is ${w.inj.toLowerCase()} too, so check the news before kickoff`), w.id)}</li>` : ''}</ul></div>`;
+  }
+  else if (A && Bp && A.status !== 'ok' && Bp.status !== 'ok') {
+    // neither of them plays: his projection is what he'd score healthy, so there is no start to name here
+    trackOnce('ss:' + [a, b].sort().join('|'), 'start_sit_used', { picked: state.compare[0] === a && state.compare[1] === b, pos: A.pos });
+    D.call = null;
+    verdict = `<div class="card pick"><div class="pick-head"><span class="label">Benny’s Pick</span><span class="pill m">Neither plays</span></div>
+      <div class="small">Neither of them can play this week, so there’s no call to make here. Whoever you line up, his number below is what he’d score healthy — an empty slot is a waiver question.</div>
+      <ul class="pick-why"><li>${esc(`${A.u.name} won’t play this week: ${outText(A)}`)}</li><li>${esc(`${Bp.u.name} won’t play this week: ${outText(Bp)}`)}</li></ul>
+      <div class="small"><a href="#waivers" data-tab="waivers">See the pickups that would fill the slot</a></div></div>`;
   }
   else if (A && Bp) {
     // counted once per pair; "picked" is a pair the user chose, as opposed to the one Start / Sit opens on

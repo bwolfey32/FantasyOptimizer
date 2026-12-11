@@ -526,6 +526,29 @@ test('Benny’s Pick never starts a player who won’t play, and says why the ot
   st.compare = [out.id, ok.id]; const html = ev('viewCompare')(); st.compare = [null, null];
   return html.includes(`Start ${ok.u.name.replace(/'/g, '&#39;')}`) && /won’t play this week: he’s out/.test(html) || html.match(/pick-name">[^<]+/)?.[0] || 'no pick';
 });
+test('Start / Sit says neither plays when both are ruled out, and names no starter', () => {
+  setup(); const D = ev('D'), st = ev('state');
+  const a = [...D.U.values()].find(u => /^out/i.test(u.inj || '') && D.M[u.id]?.mean > 3 && !D.M[u.id].locked && u.pos !== 'DEF');
+  if (!a) return 'the fixture has no ruled-out pregame player';
+  const b = [...D.U.values()].find(u => u.id !== a.id && /^out/i.test(u.inj || '') && D.M[u.id]?.mean > 3 && !D.M[u.id].locked && u.pos === a.pos);
+  if (!b) return `the fixture has no second ruled-out ${a.pos} to compare with ${a.name}`;
+  st.compare = [a.id, b.id]; const html = ev('viewCompare')(); st.compare = [null, null];
+  const lines = (html.match(/won’t play this week/g) || []).length;
+  return /Neither plays/.test(html) && lines === 2 && !/pick-name/.test(html)
+    || `${lines} "won't play" lines, ${/Neither plays/.test(html) ? 'says neither plays' : 'never says neither plays'}, ${/pick-name/.test(html) ? `still names a starter: ${html.match(/pick-name">[^<]+/)?.[0]}` : 'names no starter'}`;
+});
+test('a ruled-out player already in the lineup is not told to start him', () => {
+  setup(); const id = idOf('Baker Mayfield');
+  if (!id) return 'the fixture no longer has Baker Mayfield';
+  if (ev(`D.M['${id}'].status`) === 'ok') return 'Mayfield is not ruled out in this fixture, so the case cannot be tested';
+  ev(`toggleStarted('${id}')`);
+  try {
+    if (!ev(`optimize().starters.some(x => x.r && x.r.id === '${id}')`)) return 'the toggle did not put him into Benny’s lineup';
+    const t = ev(`pCall('${id}', D.M['${id}'])`);
+    if (/<strong>Start him\./.test(t)) return `it says start him anyway: ${t.slice(0, 140)}`;
+    return /out|already started|listed/i.test(t) || `it never says he can't play: ${t.slice(0, 140)}`;
+  } finally { ev(`toggleStarted('${id}')`); }
+});
 test('a pick with an injury tag says to check the news', () => {
   setup(); const D = ev('D'), q = Object.values(D.M).find(r => r.status === 'ok' && /^questionable/i.test(r.inj || '') && r.mean > 3), l = Object.values(D.M).find(r => r.status === 'ok' && !r.inj && r.pos === q.pos && r.mean < q.mean);
   const why = ev('pickReasons')(q, l); return why.some(x => /questionable: counted at his \d+% chance to play, so check the news before kickoff/.test(x)) || why.join(' | ');
@@ -764,6 +787,29 @@ test('waiver priority adds upside and playoff weeks on top of the ranked gain, b
   }
   const i = W.moves.findIndex(m => m.marginal); if (i >= 0 && W.moves.slice(i).some(m => !m.marginal)) return 'a marginal move listed above a recommended one';
   return !W.best || !W.best.marginal || 'Best move is marginal';
+});
+test('a TE or RB add is discounted to what history says a move like it delivers, and nothing else is touched', () => {
+  const R = ev('REALIZE'), D = ev('D'), seen = {}; let discounted = 0;
+  if (!(Math.abs(R.TE - 0.43) < 1e-9 && Math.abs(R.RB - 0.73) < 1e-9 && !R.QB && !R.WR && !R.K && !R.DEF)) return `table ${JSON.stringify(R)}`;
+  for (const hz of [2, 4, 'ros']) {
+    setup(st => { st.waivers.horizon = hz; });
+    for (const m of ev('computeWaivers')().moves) {
+      const p = D.M[m.f].pos, want = R[p] ?? 1; seen[p] = (seen[p] || 0) + 1; if (want < 1) discounted++;
+      if (!(m.hzRaw > 0) || Math.abs(m.hz - want * m.hzRaw) > 1e-6) return `${name(m.f)} (${p}): gain ${m.hz.toFixed(2)} vs ${want} × raw ${m.hzRaw}`;
+    }
+  }
+  return !!(discounted && seen.RB) || `no discounted move to check (saw ${Object.keys(seen)})`;
+});
+test('a TE move is never called high confidence and an RB move never above medium', () => {
+  const RC = ev('REALIZE_CONF'), CR = ev('CONF_RANK'), D = ev('D'), seen = {}; let capped = 0;
+  for (const hz of [2, 4, 'ros']) {
+    setup(st => { st.waivers.horizon = hz; });
+    for (const m of ev('computeWaivers')().moves) {
+      const p = D.M[m.f].pos, cap = RC[p]; seen[p] = (seen[p] || 0) + 1; if (cap) capped++;
+      if (cap && CR[m.conf] > CR[cap]) return `${name(m.f)} (${p}) called ${m.conf}, ceiling ${cap}`;
+    }
+  }
+  return !!capped || `no capped-position move listed (saw ${Object.keys(seen)})`;
 });
 test('availability is labeled only when free agents are estimated from roster %', () => {
   setup(st => { st.waivers.horizon = 4; }); const m = ev('computeWaivers')().moves[0]; if (!m) return 'no move';
