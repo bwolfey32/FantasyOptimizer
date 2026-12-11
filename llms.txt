@@ -1,0 +1,44 @@
+# Benny's Picks
+
+> Free weekly fantasy football lineup optimizer. Add your NFL team from Sleeper, ESPN or Yahoo and it picks your starters, makes the close start/sit calls, and ranks the waiver adds worth making.
+
+Benny's Picks is built and run by Ben Wolfe. Weekly projections come from models trained on every NFL game since 2013. They are then read against live injuries, betting lines, matchups, and the weather at kickoff. The homepage is the tool itself and needs JavaScript to be seen. Every page listed below is plain HTML that reads the same without it.
+
+## This week, free for everyone
+
+- [Weekly hub](https://bennyspicks.us/weekly/): the same numbers for people without a team saved, refreshed every few hours.
+- [Weekly rankings](https://bennyspicks.us/weekly/rankings/): every position ranked by projected points in PPR, with matchup grades and likely ranges.
+- [Waiver wire](https://bennyspicks.us/weekly/waiver-wire/): the best adds at every position, ranked by points over the coming weeks, from players rostered in under 50% of leagues.
+- [Defense rankings](https://bennyspicks.us/weekly/defense-rankings/): D/ST rankings, and the points each defense gives up to QBs, RBs, WRs and TEs.
+- [NFL weather](https://bennyspicks.us/weekly/weather/): kickoff forecasts for every open-air stadium, and the players the wind, rain, snow and cold move most.
+- [Player pages](https://bennyspicks.us/players/): one page per player on an NFL team or with a projection this week, with his season-by-season PPR points and finishes, game logs and this week's projection; his matchup and a start/sit call for your roster are in the app.
+
+## About the tool
+
+- [About](https://bennyspicks.us/about.html): what it does, how the projections are made, where the data comes from, and what is free.
+- [Contact](https://bennyspicks.us/contact.html): questions, bugs and ideas.
+- [Privacy Policy](https://bennyspicks.us/privacy.html) and [Terms of Service](https://bennyspicks.us/terms.html).
+
+## How the numbers were tested
+
+- [Model report](https://bennyspicks.us/docs/model-report.md): whether learning the weights beats setting them by hand. Dated October 6, 2026.
+- [Backtest report](https://bennyspicks.us/docs/backtest-report.md): how the projections and the waiver advice held up on past weeks. Dated October 5, 2026.
+
+## Sections inside the tool
+
+These links need JavaScript. Each opens the homepage on that section.
+
+- [Lineup](https://bennyspicks.us/#lineup): the starters that score the most for your league's slots and scoring, with a projected score, a likely range and a matchup grade for each player.
+- [Start / Sit](https://bennyspicks.us/#start-sit): compare any two of your players; it names the start and the chance he outscores the other.
+- [Waivers](https://bennyspicks.us/#waivers): add/drop moves for your roster, ranked by the lineup points they add over the coming weeks.
+- [Your roster](https://bennyspicks.us/#roster): your team and the week's moves for it.
+- [Player projections](https://bennyspicks.us/#players): every player's weekly projection and range.
+- [Research](https://bennyspicks.us/#research): defenses, and [teams and schemes](https://bennyspicks.us/#research-teams).
+
+## Free and Pro
+
+The site is free and carries ads. Pro costs $4.99 a month or $14.99 for the season. Pro shows every suggested move and close call instead of the top few, adds win-chance lineups for Sleeper leagues, allows unlimited teams, and removes ads.
+
+## Machine-readable data
+
+- [snapshot.json](https://bennyspicks.us/snapshot.json): the data the homepage shows before it reaches the network. It holds this week's projections, injuries, betting lines, matchups and kickoff forecasts for every player.

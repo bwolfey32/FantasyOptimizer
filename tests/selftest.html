@@ -1374,6 +1374,84 @@ test('compare: it shows in an expanded player, Start/Sit and the best move, and 
   return !bad.length || bad.join(', ');
 }));
 
+/* ---------- what a stranger's comment can do to another visitor's page ---------- */
+/* talkBody and esc are pure, so these need no setup. The point is what lands in the DOM of the
+   page that renders a comment, so every check counts real nodes in a detached div, not strings. */
+const show = v => String(v).replace(/</g, '‹').slice(0, 60);
+test('a comment cannot smuggle an image tag: it comes back as plain words, no live elements', () => {
+  const input = '<img src=x onerror=alert(1)>', h = ev('talkBody')(input);
+  const div = W.document.createElement('div'); div.innerHTML = h;
+  const tags = ['img', 'script', 'iframe', 'svg', 'object'].filter(t => div.getElementsByTagName(t).length);
+  return !tags.length && div.children.length === 0 && div.textContent === input || `expected plain words "${input}", got ${div.children.length} element(s) (${tags.join(', ') || 'none of the usual suspects'}), text "${show(div.textContent)}", html "${show(h)}"`;
+});
+test('a quote and a closing angle bracket break out of nothing: the comment stays words, not tags', () => {
+  const input = '"><script>alert(1)<\/script>', h = ev('talkBody')(input);
+  const div = W.document.createElement('div'); div.innerHTML = h;
+  return div.children.length === 0 && div.textContent === input || `expected the quote and brackets back as text "${input}", got ${div.children.length} element(s), text "${show(div.textContent)}"`;
+});
+test('a javascript: address stays words where a link could have been: no anchor, so nothing to click', () => {
+  const div = W.document.createElement('div');
+  const bad = [];
+  for (const input of ['javascript:alert(1)', 'nice one javascript:alert(1)']) {
+    div.innerHTML = ev('talkBody')(input);
+    const a = div.getElementsByTagName('a').length;
+    if (a || div.children.length || div.textContent !== input) bad.push(`"${input}" -> ${a} anchor(s), ${div.children.length} element(s), text "${show(div.textContent)}"`);
+  }
+  // only http(s) gets past TALK_URL in the first place, and the protocol re-check is a second net behind it
+  return !bad.length || bad.join(' ; ');
+});
+test('bold tags round a mention name are neither a mention nor bold: plain words, no link', () => {
+  const input = '@<b>bob</b>', h = ev('talkBody')(input);
+  const div = W.document.createElement('div'); div.innerHTML = h;
+  return div.children.length === 0 && !div.getElementsByTagName('a').length && div.textContent === input || `expected plain "${input}" (a mention needs 3 to 20 word characters after the @), got ${div.children.length} element(s), text "${show(div.textContent)}"`;
+});
+test('a web address in a comment still becomes one safe link: https, and rel says nofollow ugc noopener', () => {
+  const div = W.document.createElement('div'); div.innerHTML = ev('talkBody')('go https://x.com/a');
+  const as = div.getElementsByTagName('a');
+  if (as.length !== 1) return `expected one anchor, got ${as.length}`;
+  const href = as[0].getAttribute('href') || '', rel = as[0].getAttribute('rel') || '';
+  return href.startsWith('https:') && rel.includes('nofollow') || `expected href starting https: and rel with nofollow, got href "${show(href)}", rel "${rel}"`;
+});
+test('a valid mention still becomes one anchor of class mention that goes to that profile page', () => {
+  const div = W.document.createElement('div'); div.innerHTML = ev('talkBody')('@bobby');
+  const as = div.getElementsByTagName('a');
+  if (as.length !== 1) return `expected one anchor, got ${as.length}`;
+  const a = as[0];
+  return a.className === 'mention' && a.textContent === '@bobby' && a.getAttribute('href') === '#u/bobby' || `expected class "mention", text "@bobby", href "#u/bobby"; got class "${a.className}", text "${show(a.textContent)}", href "${show(a.getAttribute('href'))}"`;
+});
+test('esc turns every dangerous character into an entity, and the page gives the words back untouched', () => {
+  const E = ev('esc'), raw = ['<', '>', '"', "'", '&'], bad = [];
+  for (const x of raw.concat(`<img src=x onerror="a>b'c&d">`)) {
+    const e = E(x);
+    const hits = raw.slice(0, 4).filter(c => e.includes(c));   // an & survives on purpose, as the start of an entity
+    const div = W.document.createElement('div'); div.innerHTML = e;
+    if (hits.length || div.textContent !== x) bad.push(`${show(x)} -> "${show(e)}"${hits.length ? ` still holds ${hits.join(' ')}` : ''}${div.textContent !== x ? `, came back as "${show(div.textContent)}"` : ''}`);
+  }
+  return !bad.length || bad.join(' ; ');
+});
+
+/* Failure capture (index.html errSeen): the visitor keeps the text, the event gets a kind and a section only.
+   The self-test runs with a stubbed store (index.html:1204) so the on-device list itself cannot be read here;
+   what is testable is what leaves the page. */
+test('a failure sends a kind and a section, never the text that broke the page', () => {
+  const orig = W.track; let sent = [];
+  W.track = (e, p) => { sent.push([e, p]); };
+  try {
+    ev("errSeen('error', 'cannot read undefined typed-text-must-not-travel')");
+    ev('errSeen("reject")');
+    if (sent.length !== 2) return `${sent.length} events, expected 2`;
+    const [a, b] = sent;
+    if (a[0] !== 'error_seen' || b[0] !== 'error_seen') return `events named ${a[0]} and ${b[0]}`;
+    for (const [, p] of sent) {
+      if (!p || typeof p.kind !== 'string' || !p.kind) return `no kind in ${JSON.stringify(p)}`;
+      if (typeof p.where !== 'string') return `no section in ${JSON.stringify(p)}`;
+      if (JSON.stringify(p).includes('typed-text-must-not-travel')) return 'the message went out in the event';
+    }
+    if (a[1].kind !== 'error' || b[1].kind !== 'reject') return `kinds ${a[1].kind} and ${b[1].kind}`;
+    return true;
+  } finally { W.track = orig; }
+});
+
 window.addEventListener('load', () => {
   const t0 = Date.now();
   (function wait() {

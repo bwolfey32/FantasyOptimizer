@@ -996,6 +996,11 @@ button, .btn, [role="button"], [role="tab"], nav, nav a, summary { -webkit-touch
   <div id="msgs" class="section"></div>
   <aside id="adSlot" class="adslot" aria-label="Advertisement" hidden></aside>
   <main id="main"></main>
+  <section class="sr-only" id="about-blurb">
+    <h2>What Benny’s Picks does</h2>
+    <p class="muted">Benny’s Picks sets your best fantasy football lineup each week. Add your team from Sleeper, ESPN or Yahoo, and it picks your starters, makes the close start/sit calls, and finds the waiver pickups that would add the most points. The projections come from models trained on every NFL game since 2013, then read against live injuries, betting lines, matchups and the weather at kickoff. Free to use, no account needed.</p>
+    <p class="small muted"><a href="#lineup">Lineup</a> · <a href="#start-sit">Start / Sit</a> · <a href="#waivers">Waivers</a> · <a href="#roster">Your roster</a> · <a href="#players">Player projections</a> · <a href="#research">Research</a> · <a href="model.html">How the projections work</a> · <a href="weekly/">Weekly pages</a></p>
+  </section>
   <footer class="foot small muted"><span>© 2026 Benny’s Picks</span><a href="weekly/waiver-wire/">Waiver wire</a><a href="weekly/rankings/">Rankings</a><a href="weekly/defense-rankings/">Defense rankings</a><a href="weekly/weather/">NFL weather</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="#pro" data-tab="pro">Pro</a></footer>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </div>
@@ -1328,13 +1333,38 @@ function anStart() {
     // recorder script loads from PostHog only when recording is on.
     ph.init(PH.key, { api_host: PH.host, autocapture: false, capture_pageview: true, capture_pageleave: false,
       disable_session_recording: false, session_recording: { maskAllInputs: true, maskTextSelector: '.ph-mask' },
-      persistence: 'localStorage', person_profiles: 'always', respect_dnt: true, disable_surveys: true, advanced_disable_feature_flags: true });
+      persistence: 'localStorage', person_profiles: 'always', respect_dnt: true, disable_surveys: true, advanced_disable_feature_flags: true,
+      captureExceptions: true,
+      // An exception message can carry text the visitor typed or pasted, so keep the promise above: send only the
+      // first line of each message, cut to 200 characters. Every other event goes through unchanged, and none is dropped.
+      before_send: ev => {
+        if (ev?.event === '$exception' && ev.properties) {
+          const first = m => String(m ?? '').split('\n')[0].slice(0, 200);
+          if (ev.properties.$exception_message) ev.properties.$exception_message = first(ev.properties.$exception_message);
+          if (Array.isArray(ev.properties.exception_list)) ev.properties.exception_list = ev.properties.exception_list.map(x => (x && typeof x === 'object' ? { ...x, message: first(x.message) } : x));
+        }
+        return ev;
+      } });
     an.ph = ph; if (an.user) ph.identify(an.user);
     for (const [s, o] of an.qp.splice(0)) ph.setPersonProperties(s, o);
     for (const [e, p] of an.q.splice(0)) ph.capture(e, p);
     anPerson();
   }).catch(() => { an.on = false; an.q = []; an.qp = []; });
 }
+/* Anything that throws is counted (error_seen) and its text kept here for the visitor to report: the last five
+   failures under bp:v1:errs. The event carries the section and the kind only, never the message, because error text
+   can echo what the visitor pasted. track() returns early when analytics is off, so Do Not Track, Global Privacy
+   Control, ?analytics=off and the export and self-test modes need no special cases here. */
+function errSeen(kind, msg) {
+  try {
+    const prev = store.get('errs'), list = Array.isArray(prev) ? prev : [];
+    list.push({ kind, where: typeof navOf === 'function' ? navOf(state.tab) : state.tab, at: Date.now(), msg: String(msg ?? '').slice(0, 120) });
+    store.set('errs', list.slice(-5));
+    track('error_seen', { kind, where: list[list.length - 1].where });
+  } catch {}
+}
+window.addEventListener('error', e => errSeen('error', e?.error?.message ?? e?.message ?? ''));
+window.addEventListener('unhandledrejection', e => errSeen('reject', e?.reason?.message ?? e?.reason ?? ''));
 // team setup: a start is counted once per method each time the setup panel opens; failures are counted by kind
 const flowMethod = () => { const F = D.flow; return !F ? null : F.method === 'espn' ? (F.espnMode === 'paste' ? 'espn_paste' : 'espn_league') : F.method; };
 function flowTry() {
@@ -3069,7 +3099,7 @@ function sleeperControls() {
   const s = D.sl || {};
   return `<div class="toolbar"><input class="inp" id="slQuery" placeholder="Sleeper username or league ID" aria-label="Sleeper username or league ID" value="${esc(s.q || '')}" style="flex:1 1 180px"><button type="button" class="btn primary" data-act="slfind">Find</button></div>
     ${s.leagues?.length > 1 && !s.league ? `<div class="toolbar"><select class="sel" id="slLeague" aria-label="Your Sleeper league" style="flex:1 1 180px">${s.leagues.map(l => `<option value="${esc(l.id)}">${esc(l.name)} (${l.size} teams)</option>`).join('')}</select><button type="button" class="btn" data-act="slleague">Load league</button></div>` : ''}
-    ${s.league ? `<div class="toolbar"><select class="sel" id="slTeam" aria-label="Your team" style="flex:1 1 180px">${s.teams.map(t => `<option value="${t.rosterId}" ${String(t.rosterId) === String(s.pick) ? 'selected' : ''}>${esc(t.name)} · ${esc(t.owner)}</option>`).join('')}</select><button type="button" class="btn primary" data-act="slteam">Review this team</button></div>` : ''}
+    ${s.league ? `<div class="toolbar"><select class="sel" id="slTeam" aria-label="Your team" style="flex:1 1 180px">${s.teams.map(t => `<option value="${esc(t.rosterId)}" ${String(t.rosterId) === String(s.pick) ? 'selected' : ''}>${esc(t.name)} · ${esc(t.owner)}</option>`).join('')}</select><button type="button" class="btn primary" data-act="slteam">Review this team</button></div>` : ''}
     ${s.msg ? `<div class="banner ${s.msg[0]} small">${esc(s.msg[1])}</div>` : ''}`;
 }
 function useEspnTeam() {
@@ -4187,7 +4217,7 @@ function sharedLeagueCard() {
   if (L.err) return `<div class="card panel lgp"><div class="row-head"><span class="label">Shared league</span>${close}</div><p class="small" style="margin:0">${L.err === 'missing' ? 'Sleeper has no league at that link.' : 'Couldn’t reach Sleeper to load the shared league.'}${L.err === 'missing' ? '' : ' <button type="button" class="linkbtn" data-act="sharedlgretry">Try again</button>'}</p></div>`;
   const teams = slTeams(L.rosters, L.users).filter(t => t.n), wrongSeason = L.lg.season !== String(D.season);
   const pick = wrongSeason ? `<p class="small muted" style="margin:0">This league is from the ${esc(L.lg.season)} season; Benny is set to ${D.season}.</p>`
-    : `<div class="toolbar"><label class="label" for="lgMine">Which team is yours?</label><select class="sel" id="lgMine" style="flex:1 1 200px">${teams.map(t => `<option value="${t.rosterId}">${esc(t.name)}${t.owner !== t.name ? ' · ' + esc(t.owner) : ''}</option>`).join('')}</select>
+    : `<div class="toolbar"><label class="label" for="lgMine">Which team is yours?</label><select class="sel" id="lgMine" style="flex:1 1 200px">${teams.map(t => `<option value="${esc(t.rosterId)}">${esc(t.name)}${t.owner !== t.name ? ' · ' + esc(t.owner) : ''}</option>`).join('')}</select>
       <button type="button" class="btn primary" data-act="sharedlguse">${needsTeam() ? 'Set up my team' : canAddTeam() ? 'Add my team' : 'Switch to my team here'}</button></div>
       ${needsTeam() || canAddTeam() ? '' : `<p class="small muted" style="margin:0">Free keeps one team, so this takes the place of ${esc(curTeam().name)}; you’ll see it before it’s saved. <a href="#pro" data-tab="pro">Pro</a> keeps every league.</p>`}`;
   return `<div class="card panel lgp"><div class="row-head"><h2>Benny’s power rankings <span class="hsub">${esc(L.lg.name)} · week ${D.week}</span></h2>${close}</div>

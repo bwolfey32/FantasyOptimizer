@@ -357,7 +357,7 @@ def hub_page(d):
 
 def sitemap(d):
     day = (d["createdAt"] or datetime.now(timezone.utc).isoformat())[:10]
-    urls = [("/", None, "daily"), ("/weekly/", day, "daily")] + [(f"/weekly/{s}/", day, "daily") for s, _ in PAGES] + [("/privacy.html", None, "yearly"), ("/terms.html", None, "yearly"), ("/about.html", None, "yearly"), ("/contact.html", None, "yearly")]
+    urls = [("/", None, "daily"), ("/weekly/", day, "daily")] + [(f"/weekly/{s}/", day, "daily") for s, _ in PAGES] + [("/model.html", None, "daily"), ("/privacy.html", None, "yearly"), ("/terms.html", None, "yearly"), ("/about.html", None, "yearly"), ("/contact.html", None, "yearly")]
     # the player pages that exist (a slug is kept for a player whose page was later left out)
     pages = sorted(s for s in set(SLUGS.values()) if os.path.exists(os.path.join(ROOT, "players", s, "index.html")))
     if pages:

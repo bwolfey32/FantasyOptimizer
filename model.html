@@ -2,8 +2,20 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
 <title>Model explorer · Benny’s Picks</title>
+<link rel="canonical" href="https://bennyspicks.us/model.html">
+<meta name="description" content="The model behind Benny’s Picks: how far its projections have missed by season and position, what it learned, how well it calibrates, and this week's numbers.">
+<meta name="theme-color" content="#075b37">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Benny’s Picks">
+<meta property="og:title" content="Model explorer · Benny’s Picks">
+<meta property="og:description" content="The model behind Benny’s Picks: how far its projections have missed by season and position, what it learned, how well it calibrates, and this week's numbers.">
+<meta property="og:url" content="https://bennyspicks.us/model.html">
+<meta property="og:image" content="https://bennyspicks.us/assets/social-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Benny’s Picks logo: Benny in a green jersey with cats celebrating on a football field">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=Saira+Condensed:wght@700&display=swap">
 <style>
@@ -67,6 +79,7 @@ td.name small { color: var(--muted); }
 td.name a.plink { color: inherit; text-decoration: none; } td.name a.plink:hover { text-decoration: underline; }
 .pos { font-size: 11px; font-weight: 600; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--line); margin-right: 5px; }
 .err { padding: 24px; text-align: center; color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 @media (max-width: 560px) { h1 { font-size: 28px; } .tile b { font-size: 30px; } }
 </style>
 <div class="wrap">
@@ -75,6 +88,12 @@ td.name a.plink { color: inherit; text-decoration: none; } td.name a.plink:hover
   <p class="muted small" id="sub">Loading…</p>
   <div class="tabs" role="tablist" id="tabs"></div>
   <div id="view"></div>
+  <section class="sr-only" id="model-blurb">
+    <h2>What the model explorer shows</h2>
+    <p class="muted">This page shows the math behind Benny’s Picks instead of its answers. It reports how far the projections have missed by season and by position, how many player-weeks each number rests on, which inputs the trained models lean on and how a projection moves as each input changes, and how well the projections calibrate — what was projected against what actually happened. The fourth tab lists every projection for the coming week with its likely range beside Sleeper’s number and the classic model’s; a name links straight into the lineup tool.</p>
+    <p class="muted">These are the same models that set your lineup: trained on every NFL game since 2013 and retrained every week of the season. The next-week model starts from Sleeper’s projection and corrects it for usage, role and depth chart, the betting line, the opponent, the weather and injuries; the two-to-four-week model starts from Benny’s classic number instead. Waiver pickups, kickers and defenses still use the classic model. A likely range is the middle half of what the model expects, so about half of the scores should land inside it. Projections are estimates, not guarantees.</p>
+    <p class="small muted"><a href="./">Lineup optimizer</a> · <a href="weekly/">Weekly pages</a> · <a href="docs/model-report.md">Model report</a> · <a href="docs/backtest-report.md">Backtest report</a> · <a href="about.html">About Benny</a></p>
+  </section>
 </div>
 <script>
 'use strict';
