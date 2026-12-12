@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://bennyspicks.us/</loc><changefreq>daily</changefreq></url>
-  <url><loc>https://bennyspicks.us/weekly/</loc><lastmod>2026-12-11</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://bennyspicks.us/weekly/waiver-wire/</loc><lastmod>2026-12-11</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://bennyspicks.us/weekly/rankings/</loc><lastmod>2026-12-11</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://bennyspicks.us/weekly/defense-rankings/</loc><lastmod>2026-12-11</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://bennyspicks.us/weekly/weather/</loc><lastmod>2026-12-11</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://bennyspicks.us/weekly/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://bennyspicks.us/weekly/waiver-wire/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://bennyspicks.us/weekly/rankings/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://bennyspicks.us/weekly/defense-rankings/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://bennyspicks.us/weekly/weather/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://bennyspicks.us/model.html</loc><changefreq>daily</changefreq></url>
   <url><loc>https://bennyspicks.us/privacy.html</loc><changefreq>yearly</changefreq></url>
   <url><loc>https://bennyspicks.us/terms.html</loc><changefreq>yearly</changefreq></url>
@@ -423,6 +423,7 @@
   <url><loc>https://bennyspicks.us/players/josh-downs/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/josh-jacobs/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/josh-johnson/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/josh-kelly/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/josh-oliver/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/josh-reynolds/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/josh-whyle/</loc><changefreq>weekly</changefreq></url>
@@ -563,6 +564,7 @@
   <url><loc>https://bennyspicks.us/players/nate-carter/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/nicholas-singleton/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/nick-chubb/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/nick-degennaro/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/nick-kallerup/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/nick-mullens/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/nick-muse/</loc><changefreq>weekly</changefreq></url>
