@@ -720,13 +720,12 @@ table.glog .pid { min-width: 170px; }
 .probs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .probs > div { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
 .probs .num { font-size: 22px; line-height: 1; }
-/* The three models side by side (modelCompare): Trained's likely range as a band, a tick for Trained, a diamond for Classic and a dot for Sleeper */
+/* Benny's projection beside Sleeper's (modelCompare): Benny's likely range as a band, a tick for Benny's number, a dot for Sleeper */
 .mcmp { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .mcmp svg { display: block; width: 100%; max-width: 340px; height: 40px; overflow: visible; }
 .mcmp .ax { stroke: var(--line); stroke-width: 1; }
 .mcmp .band { fill: color-mix(in srgb, var(--accent) 22%, transparent); }
 .mcmp .mt { stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; }
-.mcmp .mc { fill: var(--warn); stroke: var(--surface); stroke-width: 1.5; }
 .mcmp .ms { fill: var(--muted); stroke: var(--surface); stroke-width: 1.5; }
 .mcmp-k { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13.5px; font-variant-numeric: tabular-nums; }
 .mcmp-k b { font-weight: 600; }
@@ -996,6 +995,11 @@ button, .btn, [role="button"], [role="tab"], nav, nav a, summary { -webkit-touch
   <div id="msgs" class="section"></div>
   <aside id="adSlot" class="adslot" aria-label="Advertisement" hidden></aside>
   <main id="main"></main>
+  <section class="sr-only" id="about-blurb">
+    <h2>What Benny’s Picks does</h2>
+    <p class="muted">Benny’s Picks is a free lineup optimizer that sets your starters for your league’s scoring, using models trained on every NFL game since 2013. Add a team from Sleeper, ESPN or Yahoo, and Benny makes the close start/sit calls and finds the waiver pickups that would add the most points. It also builds the lineup with the best chance to win the matchup, not just the highest projected total (Pro, Sleeper leagues). An account is optional, and Pro needs one. Not for live in-game scores, and not for platforms other than Sleeper, ESPN and Yahoo.</p>
+    <p class="small muted"><a href="#lineup">Lineup</a> · <a href="#start-sit">Start / Sit</a> · <a href="#waivers">Waivers</a> · <a href="#roster">Your roster</a> · <a href="#players">Player projections</a> · <a href="#research">Research</a> · <a href="model.html">How the projections work</a> · <a href="docs/how-a-projection-is-built.md">How a projection is built</a> · <a href="weekly/">Weekly pages</a></p>
+  </section>
   <footer class="foot small muted"><span>© 2026 Benny’s Picks</span><a href="weekly/waiver-wire/">Waiver wire</a><a href="weekly/rankings/">Rankings</a><a href="weekly/defense-rankings/">Defense rankings</a><a href="weekly/weather/">NFL weather</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="#pro" data-tab="pro">Pro</a></footer>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </div>
@@ -1086,7 +1090,8 @@ const SLOT_TYPES = [
 const ESPN_SLOT = {0:'QB', 2:'RB', 3:'RB/WR', 4:'WR', 5:'WR/TE', 6:'TE', 7:'OP', 16:'D/ST', 17:'K', 23:'FLEX'};
 const ESPN_POS = {1:'QB', 2:'RB', 3:'WR', 4:'TE', 5:'K', 16:'DEF'};
 const CV = {QB:.38, RB:.5, WR:.55, TE:.6, K:.45, DEF:.7};
-// widens every forecast's spread: at 1.0, 43% of scores landed inside the 50% likely range (backtest, docs/backtest-report.md)
+// widens every forecast's spread: with it the 50% range catches 51.6% of 2025 scores and 50.6% of 2026 ones, without it
+// 45.1% and 44.4% (replay.py sweepoff); the width that lands exactly on 50% is 0.98 of this one (0.93 to 1.00)
 const SD_SCALE = 1.15;
 const FACTOR_KEYS = [['dvp','Defense vs. position'],['cover','Secondary / run defense'],['protect','Pass protection vs. pass rush'],['script','Game script & opponent'],['style','Offensive style & pace'],['pers','Defensive personnel changes'],['wx','Weather & stadium']];
 /* Home stadiums: name, latitude, longitude, roof. 'dome' is always covered; 'retract' is a retractable roof, closed in bad
@@ -1321,6 +1326,7 @@ function anPerson(setOnce) {
 }
 function anStart() {
   if (!an.on || an.ph || an.loading) return; an.loading = true;
+  const qi = new URLSearchParams(location.search);
   import(PH.lib).then(m => {
     const ph = m.posthog || m.default;
     // Session replay, to see where people get stuck: everything typed is masked, and so is any shown email address
@@ -1328,13 +1334,42 @@ function anStart() {
     // recorder script loads from PostHog only when recording is on.
     ph.init(PH.key, { api_host: PH.host, autocapture: false, capture_pageview: true, capture_pageleave: false,
       disable_session_recording: false, session_recording: { maskAllInputs: true, maskTextSelector: '.ph-mask' },
-      persistence: 'localStorage', person_profiles: 'always', respect_dnt: true, disable_surveys: true, advanced_disable_feature_flags: true });
+      persistence: 'localStorage', person_profiles: 'always', respect_dnt: true, disable_surveys: true, advanced_disable_feature_flags: true,
+      captureExceptions: true,
+      // An exception message can carry text the visitor typed or pasted, so keep the promise above: send only the
+      // first line of each message, cut to 200 characters. Every other event goes through unchanged, and none is dropped.
+      before_send: ev => {
+        if (ev?.event === '$exception' && ev.properties) {
+          const first = m => String(m ?? '').split('\n')[0].slice(0, 200);
+          if (ev.properties.$exception_message) ev.properties.$exception_message = first(ev.properties.$exception_message);
+          if (Array.isArray(ev.properties.exception_list)) ev.properties.exception_list = ev.properties.exception_list.map(x => (x && typeof x === 'object' ? { ...x, message: first(x.message) } : x));
+        }
+        return ev;
+      } });
     an.ph = ph; if (an.user) ph.identify(an.user);
+    // AI assistant referrals: utm_source=chatgpt.com is ChatGPT only; Perplexity, Claude and Copilot send just
+    // a referrer (perplexity.ai, claude.ai, copilot.microsoft.com), and Gemini sent utm_source=gemini only
+    // around Sep 9-29 2026. So reports have to filter $referring_domain as well as $utm_source.
+    if (an.ph && qi.get('utm_source')) an.ph.set_person_properties({ ai_utm_source: qi.get('utm_source'), ai_utm_medium: qi.get('utm_medium') || '' });
     for (const [s, o] of an.qp.splice(0)) ph.setPersonProperties(s, o);
     for (const [e, p] of an.q.splice(0)) ph.capture(e, p);
     anPerson();
   }).catch(() => { an.on = false; an.q = []; an.qp = []; });
 }
+/* Anything that throws is counted (error_seen) and its text kept here for the visitor to report: the last five
+   failures under bp:v1:errs. The event carries the section and the kind only, never the message, because error text
+   can echo what the visitor pasted. track() returns early when analytics is off, so Do Not Track, Global Privacy
+   Control, ?analytics=off and the export and self-test modes need no special cases here. */
+function errSeen(kind, msg) {
+  try {
+    const prev = store.get('errs'), list = Array.isArray(prev) ? prev : [];
+    list.push({ kind, where: typeof navOf === 'function' ? navOf(state.tab) : state.tab, at: Date.now(), msg: String(msg ?? '').slice(0, 120) });
+    store.set('errs', list.slice(-5));
+    track('error_seen', { kind, where: list[list.length - 1].where });
+  } catch {}
+}
+window.addEventListener('error', e => errSeen('error', e?.error?.message ?? e?.message ?? ''));
+window.addEventListener('unhandledrejection', e => errSeen('reject', e?.reason?.message ?? e?.reason ?? ''));
 // team setup: a start is counted once per method each time the setup panel opens; failures are counted by kind
 const flowMethod = () => { const F = D.flow; return !F ? null : F.method === 'espn' ? (F.espnMode === 'paste' ? 'espn_paste' : 'espn_league') : F.method; };
 function flowTry() {
@@ -1915,6 +1950,33 @@ function wxLoad(w) {
   return { wind: clamp((ew - 10) / 10, 0, 1.5), rain: clamp((w.rain || 0) / 0.25, 0, 1.2) * likely, snow: clamp((w.snow || 0) / 0.5, 0, 1.2), cold: ok(w.t) ? clamp((32 - w.t) / 20, 0, 1) : 0 };
 }
 const wxRough = w => { const L = wxLoad(w); return !!L && L.wind + L.rain + L.snow + L.cold >= 0.3; };
+/* What rough weather really costs each position, in points per unit of wxLoad. The page now takes this off on either
+   path, so the replay rows measure what is left over once it is already off: refitting the cost per position on the
+   replay's 7,537 scored player-weeks (2025 weeks 2-18 and 2026 weeks 1-13,
+   `python3 scripts/backtest/analyze.py ctxfit`) leaves −0.41 ±0.86 for a quarterback, +0.24 ±0.44 for a receiver and
+   −0.04 ±0.58 for a tight end, with week-blocked bootstrap intervals so that the players of one game count as one
+   event rather than fifteen. About zero is the point: nothing left to take off is what says the amount taken off was
+   the right size, and across the replay's 1,291 rough-weather rows the over-projection these numbers used to fix
+   (+0.63 ±0.17 over 1,372 rows before it shipped) now reads −0.07 ±0.18. On 2026 weeks alone the held-out
+   rough-weather rows run 0.53 points low (499 of them), so the amount overshoots by about half a point there - which
+   is why these values stay at the pooled 30-week fit and are not refitted to one season: every further correction
+   that fit's section tries (the additive, continuous and multiplicative allowances, and per-position weather slopes
+   refitted on one season: mean error 4.999 → 5.006 and 5.007 → 5.008, both worse) makes the held-out season worse.
+   No fixed allowance for a big underdog or a low-scoring game is here either, because the two seasons disagree about
+   those: the 2025 rows want +0.78 taken off a 7+ underdog's projection, the 2026 rows want that put back (−0.68), and
+   every version tested in both directions fails. The site's own frozen live forecasts for the ten played 2026 weeks
+   (`python3 scripts/backtest/analyze.py wxlive`) were frozen before this shipped, when the trained path took nothing
+   off, and still carry the whole cost: 2.67 ±1.18 for a quarterback, 1.23 ±0.56 for a receiver, 0.78 ±0.46 for a
+   tight end.
+   A running back (residual +0.03 ±0.56 on these rows; 0.31 ±0.34 pooled across the replay, and the wrong sign in
+   half the seasons) is indistinguishable from no effect, so nothing is taken off for him: rough weather is when a
+   team runs more, not when a back scores less. For a kicker it is unsettled: the replay rows still leave +1.39
+   ±0.55 per unit of load (0.61 ±0.40 pooled) while the live forecasts show none (0.07 ±0.84), so nothing is taken
+   off yet and a replay that agrees would reopen it. The classic path's own weather factor moves only the
+   scoring-average part of the base and comes out far smaller than these numbers, so this is the amount added on top
+   of it - and the replay rows carry that factor and this subtraction both. */
+const WX_FIX = { QB: 2.8, WR: 1.3, TE: 0.75 };
+const wxPenalty = (pos, g) => { const k = WX_FIX[pos]; if (!k) return 0; const s = siteOf(g); if (!s || covered(s)) return 0; const L = wxLoad(D.wx?.[g.id]); return L ? -k * (L.wind + L.rain + L.snow + L.cold) : 0; };
 // a few words for the matchup line under each player
 function wxTag(g) {
   const s = siteOf(g); if (!s) return '';
@@ -2190,7 +2252,11 @@ const ROLE_POS = new Set(['QB', 'RB', 'WR', 'TE']), ROLE_LEAD = 0.9;
 /* The projection's weight in the blend with his scoring form. When Sleeper projects him below his form, the projection
    leads (at least PROJ_DOWN): a lower projection usually knows something his average doesn't (a smaller role, an injury,
    a hot streak that won't last), and in the backtest following it almost fully was best. Above his form the usual
-   weight stands. Only a projection under half his average is called a smaller role (roleOf). */
+   weight stands. Only a projection under half his average is called a smaller role (roleOf). The weight this blend
+   puts on his recent games was fitted the same way as the rough-weather table (WX_FIX), on 10,561 player-weeks
+   (`python3 scripts/backtest/analyze.py blend`): the best weights it can find, 0.09 with one game of form up to 0.40
+   with seven or more, lowered the error on one season and raised it on the other, so these numbers stand and that fit
+   is a check on them rather than a suggestion. */
 const PROJ_DOWN = 0.9;
 const projWeight = (b, pj, avg) => pj != null && avg != null && pj < avg ? Math.max(b, PROJ_DOWN) : b;
 /* The chance a player on the injury report plays: how often regulars (2+ games, 5+ points a game) with that designation
@@ -2515,7 +2581,13 @@ function evalPlayer(id) {
   for (const f of r.factors) f.eff = f.pct * r.share;
   // the work a teammate who may sit would leave (mateBumpOf), on top of his own projection
   const mb = r.cont || role?.kind === 'backup' || r.locked ? null : mateBumpOf(id, g);
-  if (mb) { r.mateBump = mb; r.mean += mb.pts; }
+   if (mb) { r.mateBump = mb; r.mean += mb.pts; }
+   // and what the weather really costs this position (WX_FIX), on either path: the weather factor added above moves
+   // only the scoring-average part of the base, which on the classic path leaves most of this cost uncounted. It goes
+   // in here, before the range and the chance to play are derived, so the likely range moves with it, and a projection
+   // never goes below zero for it.
+   const wxp = wxPenalty(pos, g);
+   if (wxp) { r.wxFix = Math.max(wxp, -r.mean); r.mean += r.wxFix; }
   const n = h?.n || 0, dsd = CV[pos] * Math.max(r.mean, 3);
   r.sd = r.trained?.sd != null ? r.trained.sd * (r.trained.ppr > 0 ? clamp(r.base / r.trained.ppr, 0.5, 1.5) : 1)
     : SD_SCALE * Math.sqrt(((n > 1 ? n * h.sd ** 2 : 0) + 3 * dsd ** 2) / ((n > 1 ? n : 0) + 3)) * (r.newStaff ? 1.1 : 1);
@@ -2536,7 +2608,7 @@ function evalPlayer(id) {
    kickers and passers a little. How much depends on the player: a deep threat feels wind more than a slot receiver,
    a running quarterback less than a pocket passer, a two-down back gains while a receiving back doesn't. Covered stadiums
    give passers and kickers a small lift. His own scores indoors vs. outdoors are shown for context only: a few games
-   each way, often from a different role or against different defenses, can't separate the roof from the rest. The factor uses only its own weight, not the matchup-strength scaling. */
+   each way, often from a different role or against different defenses, can't separate the roof from the rest. The factor uses only its own weight, not the matchup-strength scaling. What a rough game really costs in points (WX_FIX) comes off separately, outside these factors, on either path. */
 function wxFactor(r, g) {
   const s = siteOf(g); if (!s) return null;
   const pos = r.pos, p = D.prof?.[r.id], cov = covered(s), w = cov ? null : D.wx?.[g.id], L = wxLoad(w);
@@ -2588,6 +2660,11 @@ function finish(r) {
     r.floor = q(0.25); r.ceil = q(0.75); r.boom = q(0.9);
     r.pAvg = r.h?.n ? above(r.h.avg) : null; r.p10 = above(10); r.p15 = above(15); r.p20 = above(20);
   } else {
+    // the tail is measurably too fat - a fitted calibration slope below 1 with its whole bootstrap interval below 1,
+    // on the site's frozen forecasts and on the replay alike (`python3 scripts/backtest/analyze.py tail`: b 0.74
+    // [0.63, 0.86] live and 0.71 [0.65, 0.77] replay at 10+, down to 0.51 and 0.53 at 20+) - but no recalibration
+    // held up on held-out weeks (a strength chosen by Brier gained less than its own error bar and made the
+    // probability's own error worse), so the normal curve stands.
     r.floor = m - 0.674 * sd; r.ceil = m + 0.674 * sd; r.boom = m + 1.2816 * sd;
     if (r.pos !== 'DEF') r.floor = Math.max(0, r.floor);
     r.pAvg = r.h?.n && r.status !== 'bye' ? pAbove(r.h.avg, m, sd) : null;
@@ -3069,7 +3146,7 @@ function sleeperControls() {
   const s = D.sl || {};
   return `<div class="toolbar"><input class="inp" id="slQuery" placeholder="Sleeper username or league ID" aria-label="Sleeper username or league ID" value="${esc(s.q || '')}" style="flex:1 1 180px"><button type="button" class="btn primary" data-act="slfind">Find</button></div>
     ${s.leagues?.length > 1 && !s.league ? `<div class="toolbar"><select class="sel" id="slLeague" aria-label="Your Sleeper league" style="flex:1 1 180px">${s.leagues.map(l => `<option value="${esc(l.id)}">${esc(l.name)} (${l.size} teams)</option>`).join('')}</select><button type="button" class="btn" data-act="slleague">Load league</button></div>` : ''}
-    ${s.league ? `<div class="toolbar"><select class="sel" id="slTeam" aria-label="Your team" style="flex:1 1 180px">${s.teams.map(t => `<option value="${t.rosterId}" ${String(t.rosterId) === String(s.pick) ? 'selected' : ''}>${esc(t.name)} · ${esc(t.owner)}</option>`).join('')}</select><button type="button" class="btn primary" data-act="slteam">Review this team</button></div>` : ''}
+    ${s.league ? `<div class="toolbar"><select class="sel" id="slTeam" aria-label="Your team" style="flex:1 1 180px">${s.teams.map(t => `<option value="${esc(t.rosterId)}" ${String(t.rosterId) === String(s.pick) ? 'selected' : ''}>${esc(t.name)} · ${esc(t.owner)}</option>`).join('')}</select><button type="button" class="btn primary" data-act="slteam">Review this team</button></div>` : ''}
     ${s.msg ? `<div class="banner ${s.msg[0]} small">${esc(s.msg[1])}</div>` : ''}`;
 }
 function useEspnTeam() {
@@ -3331,6 +3408,19 @@ const STREAM_H = 3;   // weeks a kicker or D/ST move counts (computeWaivers)
    and the rest as the gain that week would be with everyone playing his usual week (computeWaivers). Not the window's
    first week, the lineup you set next: a starter on bye then needs a fill-in now. */
 const BYE_W = 0.35;
+/* What a move of each kind actually delivered. Replaying the live page over 30 weeks and 13 rosters (scripts/backtest/:
+   2025 weeks 2-18, every 2026 week to 13) turns each recommended move's window gain into the lineup points the lineup
+   really made (`python3 scripts/backtest/analyze.py waivers`). Across the 297 Best moves the page promised +6.3 and
+   the lineups gained +7.83 ±0.78, up 66% of the time. A TE add promised +2.8 and gained +4.3 across 51 moves, up 57%
+   of the time, and the size of the promise barely predicted the result (r 0.22). An RB add promised +5.5 and gained
+   +6.0 across 61 (52%). Quarterbacks (+9.4 promised, +11.9 gained, 74%), receivers (+6.4, +7.9, 71%), tight ends
+   (+2.8, +4.3, 57%) and defenses (+4.6, +6.2, 67%) all did at least what was promised, so nothing here ever inflates
+   a number. The same replay caps the confidence word: a TE promise carries the least of any position's about what
+   follows (r 0.22 against a QB's 0.43; a receiver's 0.13 and a defense's 0.13 say even less), and an RB promise less
+   than a QB's (0.36). */
+const REALIZE = { TE: 0.43, RB: 0.73 };
+const REALIZE_CONF = { TE: 'low', RB: 'medium' };
+const CONF_RANK = { low: 0, medium: 1, high: 2 };
 /* Waiver priority (m.priority) is the order moves are listed in. It starts from the ranked lineup gain (score) and adds a
    share of the upside (UPS_W of the gap between the likely-high gain and the expected one, more for a rising role) and
    extra weight on the fantasy playoffs (PO_W of the gain in weeks PO_WEEKS). The gain shown is always the expected lineup
@@ -3563,7 +3653,7 @@ function computeWaivers() {
     .sort((a, b) => b[1] - a[1]).forEach(([id], i) => { posRank[id] = i + 1; });
   for (const f of cand) {
     let best = null, bestSame = null;
-    const fp = posOf(f), single = fp === 'K' || fp === 'DEF';
+    const fp = posOf(f), single = fp === 'K' || fp === 'DEF', rz = REALIZE[fp] || 1;
     // kickers and D/STs are streamed on matchups, so their moves count only the next few weeks, whatever the window
     const h = single ? Math.min(H, STREAM_H) : H;
     // a kicker or defense when you already have one: swap it for yours, or take an open roster spot; never drop a
@@ -3582,22 +3672,25 @@ function computeWaivers() {
       // hz, near and later are the lineup points the move adds (shown): each week, your best lineup with the move minus
       // without it, so a bye is just a week he can't start and the optimizer fills the slot (no penalty on top); the *Adj sums rank it, with a week touched by a
       // bye counting BYE_W of its gain and the rest its gain with no one on bye: a bye is a short absence, not a player's value
-      let hz = 0, near = 0, later = 0, hzAdj = 0, nearAdj = 0, laterAdj = 0, depLost = 0; const starts = [], wd = [];
+      let hz = 0, near = 0, later = 0, hzAdj = 0, nearAdj = 0, laterAdj = 0, depLost = 0, hzRaw = 0; const starts = [], wd = [];
       for (let wi = 0; wi < weeks.length; wi++) {
-        const L2 = bestLineup(nr, wi, V, slotsAt(wi), RW[wi], HCW), diff = (L2.total + L2.depth) - (base[wi].total + base[wi].depth);
+        const L2 = bestLineup(nr, wi, V, slotsAt(wi), RW[wi], HCW), raw = (L2.total + L2.depth) - (base[wi].total + base[wi].depth);
+        // what history says a move at this position actually delivers (REALIZE), applied here so the shown gain, its
+        // likely range, the confidence word and the order moves come in all tell the same story
+        const diff = raw * rz;
         let adj = diff;
         if ((d && onBye(d, wi)) || byeIds.some(id => onBye(id, wi))) {
           const LN = bestLineup(nr, wi, VN, slotsAt(wi), RW[wi], HCW), bN = baseNAt(wi);
-          adj = BYE_W * diff + (1 - BYE_W) * ((LN.total + LN.depth) - (bN.total + bN.depth));
+          adj = BYE_W * diff + (1 - BYE_W) * ((LN.total + LN.depth) - (bN.total + bN.depth)) * rz;
         }
-        if (wi < h) { hz += diff; hzAdj += adj; wd.push(diff); if (wi < 2) { near += diff; nearAdj += adj; } depLost += base[wi].depth - L2.depth; const st = L2.starters.find(s => s[1] === f); if (st) starts.push([weeks[wi], st[0].label || st[0].k]); }
+        if (wi < h) { hz += diff; hzRaw += raw; hzAdj += adj; wd.push(diff); if (wi < 2) { near += diff; nearAdj += adj; } depLost += base[wi].depth - L2.depth; const st = L2.starters.find(s => s[1] === f); if (st) starts.push([weeks[wi], st[0].label || st[0].k]); }
         else { later += diff; laterAdj += adj; }
       }
       // Ranked by the window's lineup points (byes counting little, injuries in full) plus the usual-lineup gain over the
       // same weeks, so an upgrade at a weak spot beats a one-week patch. "window": later weeks just break ties; "blend"
       // adds a third of the value after the window, but only for a move that doesn't cost points in the window (never for
       // a kicker or D/ST: you'll stream another by then).
-      const score = hzAdj + strength * h + (longTerm && !single && hzAdj >= 0 ? 0.35 : 0.001) * laterAdj, mv = { f, d, hz, hzAdj, wd, near, nearAdj, later, laterAdj, strength, score, starts, depLost, H: h, handcuff: HCW[f] ? handcuffOf(f) : null };
+      const score = hzAdj + strength * h + (longTerm && !single && hzAdj >= 0 ? 0.35 : 0.001) * laterAdj, mv = { f, d, hz, hzRaw, hzAdj, wd, near, nearAdj, later, laterAdj, strength, score, starts, depLost, H: h, handcuff: HCW[f] ? handcuffOf(f) : null };
       // for the reason: how often the dropped player would start in the window, and whether the pickup's starts fill in
       // for a bye or an injury at his position (a teammate worth nothing that week) or are matchup plays
       if (d) mv.dStarts = base.slice(0, h).filter(b => b.starters.some(s => s[1] === d)).length;
@@ -3625,9 +3718,12 @@ function computeWaivers() {
        least half the window, medium when it keeps a third, low otherwise. */
     {
       const rel = 0.8416 * levelSE(f), nr = roster.filter(x => x !== best.d).concat(f);
-      const gainAt = k => { const Vk = Object.assign({}, V, { [f]: V[f].map(x => x * k) }); let g = 0; for (let wi = 0; wi < h; wi++) { const L2 = bestLineup(nr, wi, Vk, slotsAt(wi), RW[wi], HCW); g += (L2.total + L2.depth) - (base[wi].total + base[wi].depth); } return g; };
+      const gainAt = k => { const Vk = Object.assign({}, V, { [f]: V[f].map(x => x * k) }); let g = 0; for (let wi = 0; wi < h; wi++) { const L2 = bestLineup(nr, wi, Vk, slotsAt(wi), RW[wi], HCW); g += (L2.total + L2.depth) - (base[wi].total + base[wi].depth); } return g * rz; };
       best.gainLo = Math.min(best.hz, gainAt(Math.max(0, 1 - rel))); best.gainHi = Math.max(best.hz, gainAt(1 + rel));
       best.conf = best.gainLo <= 0 ? 'low' : best.gainLo >= 0.6 * best.hz && best.starts.length >= h / 2 ? 'high' : best.gainLo >= 0.3 * best.hz ? 'medium' : 'low';
+      // a TE promise carries almost nothing with it (r 0.08 against what the lineup went on to score), so no TE move is
+      // ever called high, and an RB move never higher than medium (REALIZE_CONF)
+      const cap = REALIZE_CONF[fp]; if (cap && CONF_RANK[best.conf] > CONF_RANK[cap]) best.conf = cap;
       const po = best.wd.reduce((a, g, wi) => a + (weeks[wi] >= PO_WEEKS[0] && weeks[wi] <= PO_WEEKS[1] ? Math.max(0, g) : 0), 0);
       best.poGain = po;
       best.priority = best.score + (roleChgOf(f)?.dir === 'up' ? UPS_W.rising : UPS_W.base) * (best.gainHi - best.hz) + PO_W * po;
@@ -3816,7 +3912,7 @@ function bestMoveCard(m, weeks, H, ownTxt, near) {
     <div class="wb-row">${side('add', m.f)}${m.d ? side('drop', m.d) : `<div class="wb-side"><span class="wb-kind keep">No drop</span><span class="small muted">You have an open roster spot</span></div>`}
       <div class="wb-gain"><span class="num">+${f1(m.hz)}</span><span class="small muted">expected lineup pts over the next ${m.H} week${m.H > 1 ? 's' : ''}</span></div></div>
     ${(() => { const bars = [[m.f, 'Add'], [m.d, 'Drop']].filter(x => x[0]).map(([id, k]) => modelCompare(id, { head: `${k} · ${shortName(id)}, this week`, compact: true })).filter(Boolean);
-      return bars.length ? `<div class="mcmp-row">${bars.join('')}</div>${TRAINED.waivers ? '' : '<div class="small muted">Waivers values use the Classic model, so a move’s gain is Classic’s; the other two are shown for comparison.</div>'}` : ''; })()}
+      return bars.length ? `<div class="mcmp-row">${bars.join('')}</div>${TRAINED.waivers ? '' : '<div class="small muted">Waivers values look 2 to 4 weeks ahead, so a move’s gain is measured the same way for both sides of it.</div>'}` : ''; })()}
     ${m.whyText ? `<div class="small">${newsLinked(esc(m.whyText), m.f)}.</div>` : ''}${moveRange(m)}</div>`;
 }
 /* Someone opened a shared move (?add=&drop=&wk=&g=&h=, read at startup): show it as a card where the link lands, the
@@ -4187,7 +4283,7 @@ function sharedLeagueCard() {
   if (L.err) return `<div class="card panel lgp"><div class="row-head"><span class="label">Shared league</span>${close}</div><p class="small" style="margin:0">${L.err === 'missing' ? 'Sleeper has no league at that link.' : 'Couldn’t reach Sleeper to load the shared league.'}${L.err === 'missing' ? '' : ' <button type="button" class="linkbtn" data-act="sharedlgretry">Try again</button>'}</p></div>`;
   const teams = slTeams(L.rosters, L.users).filter(t => t.n), wrongSeason = L.lg.season !== String(D.season);
   const pick = wrongSeason ? `<p class="small muted" style="margin:0">This league is from the ${esc(L.lg.season)} season; Benny is set to ${D.season}.</p>`
-    : `<div class="toolbar"><label class="label" for="lgMine">Which team is yours?</label><select class="sel" id="lgMine" style="flex:1 1 200px">${teams.map(t => `<option value="${t.rosterId}">${esc(t.name)}${t.owner !== t.name ? ' · ' + esc(t.owner) : ''}</option>`).join('')}</select>
+    : `<div class="toolbar"><label class="label" for="lgMine">Which team is yours?</label><select class="sel" id="lgMine" style="flex:1 1 200px">${teams.map(t => `<option value="${esc(t.rosterId)}">${esc(t.name)}${t.owner !== t.name ? ' · ' + esc(t.owner) : ''}</option>`).join('')}</select>
       <button type="button" class="btn primary" data-act="sharedlguse">${needsTeam() ? 'Set up my team' : canAddTeam() ? 'Add my team' : 'Switch to my team here'}</button></div>
       ${needsTeam() || canAddTeam() ? '' : `<p class="small muted" style="margin:0">Free keeps one team, so this takes the place of ${esc(curTeam().name)}; you’ll see it before it’s saved. <a href="#pro" data-tab="pro">Pro</a> keeps every league.</p>`}`;
   return `<div class="card panel lgp"><div class="row-head"><h2>Benny’s power rankings <span class="hsub">${esc(L.lg.name)} · week ${D.week}</span></h2>${close}</div>
@@ -4551,10 +4647,11 @@ function probTiles(r) {
     <div class="small muted" style="grid-column:1/-1">Model estimates. ${calibNote()}</div>
   </div>`;
 }
-/* The three models' numbers for one player this week, in this team's scoring: the trained model's (D.M), the classic
-   model's (D.MC, the same players evaluated classic by computeAll) and Sleeper's own projection. Each is the model's own
-   number before any override. Null when there is nothing to compare: the Classic setting or no file for this week (no
-   D.MC), a player the trained model doesn't cover (kickers, D/STs, backups), a bye, or a game that has started. */
+/* One player's numbers for this week, in this team's scoring: the projection the page shows (D.M: the trained model's where
+   it has the player, otherwise the hand-tuned one), the hand-tuned one on its own (D.MC, the same players evaluated with
+   forceClassic by computeAll) and Sleeper's own projection. Each is the number before any override. Null when there is
+   nothing to compare: the trained switch off or no file for this week (no D.MC), a player the trained model doesn't cover
+   (kickers, D/STs, backups), a bye, or a game that has started. */
 function modelTriple(id) {
   const t = D.M[id], c = D.MC?.[id];
   if (!t?.trained || !c || t.status !== 'ok' || t.locked || c.status !== 'ok') return null;
@@ -4563,35 +4660,26 @@ function modelTriple(id) {
   return { t: side(t), c: side(c), s: t.projPts > 0 ? t.projPts : null, ov: t.override != null };
 }
 const MC_KEY = { t: '<svg viewBox="0 0 11 11" aria-hidden="true"><line class="mt" x1="5.5" y1="1.5" x2="5.5" y2="9.5"/></svg>',
-  c: '<svg viewBox="0 0 11 11" aria-hidden="true"><polygon class="mc" points="5.5,0.8 10.2,5.5 5.5,10.2 0.8,5.5"/></svg>',
   s: '<svg viewBox="0 0 11 11" aria-hidden="true"><circle class="ms" cx="5.5" cy="5.5" r="4.3"/></svg>' };
-/* Trained, Classic and Sleeper for one player: a bar with Trained's likely range, the three numbers, and in words how far
-   apart they are (compact: just the bar and the numbers). Free for everyone, and nothing at all when there's no
-   comparison to make (modelTriple). */
+/* Benny's projection and Sleeper's for one player: a bar with the likely range around Benny's number, the two numbers,
+   and in words how far apart they are (compact: just the bar and the numbers). Free for everyone. Nothing at all when
+   modelTriple finds nothing to compare; where Sleeper simply has no projection, Benny's number is still drawn and the
+   widget says Sleeper has none, rather than hiding the whole thing. */
 function modelCompare(id, o = {}) {
   const tri = modelTriple(id); if (!tri) return '';
-  const { t, c, s } = tri, xs = [t.lo, t.hi, t.m, c.m, s].filter(ok);
+  const { t, s } = tri;   // s is null when Sleeper projects nothing for this player: ok() then drops it from the scale
+  const xs = [t.lo, t.hi, t.m, s].filter(ok);
   let lo = Math.min(...xs), hi = Math.max(...xs); const pad = Math.max(0.5, (hi - lo) * 0.06); lo -= pad; hi += pad;
   if (hi - lo < 4) { const mid = (lo + hi) / 2; lo = mid - 2; hi = mid + 2; }
   const X = v => (8 + (v - lo) / (hi - lo) * 284).toFixed(1);
   const rel = (a, b, name) => Math.abs(a - b) < 0.05 ? `matches ${name}` : `${f1(Math.abs(a - b))} ${a > b ? 'above' : 'below'} ${name}`;
-  const spread = Math.max(...[t.m, c.m, s].filter(ok)) - Math.min(...[t.m, c.m, s].filter(ok));
-  const note = spread < 1 ? 'The models agree within a point.' : `Trained is ${rel(t.m, c.m, 'Classic')}${s != null ? ` and ${rel(t.m, s, 'Sleeper')}` : ''}.`;
-  const label = `Trained ${f1(t.m)}, likely range ${f1(t.lo)} to ${f1(t.hi)}; Classic ${f1(c.m)}${s != null ? `; Sleeper ${f1(s)}` : ''}`;
+  const note = s == null ? 'Sleeper has no projection for this player.' : Math.abs(t.m - s) < 1 ? 'Benny and Sleeper agree within a point.' : `Benny’s projection is ${rel(t.m, s, 'Sleeper’s')}.`;
+  const label = `Benny’s projection ${f1(t.m)}, likely range ${f1(t.lo)} to ${f1(t.hi)}${s != null ? `; Sleeper ${f1(s)}` : '; no Sleeper projection'}`;
   const svg = `<svg viewBox="0 0 300 40" role="img" aria-label="${esc(label)}"><line class="ax" x1="4" x2="296" y1="20" y2="20"/><rect class="band" x="${X(t.lo)}" y="15" width="${Math.max(1, X(t.hi) - X(t.lo)).toFixed(1)}" height="10" rx="4"/>
-    <line class="mt" x1="${X(t.m)}" x2="${X(t.m)}" y1="11" y2="29"/><polygon class="mc" points="${X(c.m)},1 ${+X(c.m) + 6},7 ${X(c.m)},13 ${X(c.m) - 6},7"/>${s != null ? `<circle class="ms" cx="${X(s)}" cy="34" r="5"/>` : ''}</svg>`;
+    <line class="mt" x1="${X(t.m)}" x2="${X(t.m)}" y1="11" y2="29"/>${s != null ? `<circle class="ms" cx="${X(s)}" cy="34" r="5"/>` : ''}</svg>`;
   return `<div class="mcmp${o.boxed ? ' boxed' : ''}">${o.head ? `<span class="${o.headCls || 'label'}">${esc(o.head)}</span>` : ''}${svg}
-    <div class="mcmp-k"><span>${MC_KEY.t}Trained <b>${f1(t.m)}</b> <span class="muted">(${f1(t.lo)}–${f1(t.hi)})</span></span><span>${MC_KEY.c}Classic <b>${f1(c.m)}</b></span>${s != null ? `<span>${MC_KEY.s}Sleeper <b>${f1(s)}</b></span>` : ''}</div>
-    ${o.compact ? '' : `<div class="small muted">${note}${tri.ov ? ' These are the models’ own numbers, before your override.' : ''}</div>`}${o.extra || ''}</div>`;
-}
-/* Start/Sit: would the classic model make the same call? Said only when one of the two is on the trained model, and not
-   when either has an override (the models' own numbers would no longer be what he sees). */
-function classicCallNote(A, Bp, w) {
-  const cA = D.MC?.[A.id], cB = D.MC?.[Bp.id];
-  if (!cA || !cB || !(A.trained || Bp.trained) || A.status !== 'ok' || Bp.status !== 'ok' || A.override != null || Bp.override != null) return '';
-  const cw = cA.model >= cB.model ? A : Bp, cl = cw === A ? Bp : A, hi = D.MC[cw.id].model, lo = D.MC[cl.id].model;
-  return cw === w ? `Classic makes the same call (${shortName(cw.id)} ${f1(hi)}, ${shortName(cl.id)} ${f1(lo)}).`
-    : `Classic would start ${shortName(cw.id)} (${f1(hi)} to ${f1(lo)}), so the two models split: treat this as closer than the percentage says.`;
+    <div class="mcmp-k"><span>${MC_KEY.t}Benny’s projection <b>${f1(t.m)}</b> <span class="muted">(${f1(t.lo)}–${f1(t.hi)})</span></span>${s != null ? `<span>${MC_KEY.s}Sleeper <b>${f1(s)}</b></span>` : `<span>Sleeper <span class="muted">· no projection</span></span>`}</div>
+    ${o.compact ? '' : `<div class="small muted">${note}${tri.ov ? ' This is Benny’s own number, before your override.' : ''}</div>`}${o.extra || ''}</div>`;
 }
 /* Jump from a player explanation to the research behind it. */
 function researchLinks(r) {
@@ -4628,12 +4716,12 @@ function lineupSD(rs) {
   for (let i = 0; i < rs.length; i++) { v += rs[i].sd ** 2; for (let j = i + 1; j < rs.length; j++) v += 2 * pairCorr(rs[i], rs[j]) * rs[i].sd * rs[j].sd; }
   return Math.sqrt(Math.max(0, v));
 }
-/* How the base was built, in a sentence (the expanded player: inside the three-models box when there is one). */
+/* How the base was built, in a sentence (the expanded player: inside the comparison box when there is one). */
 function baselineLine(r) {
   return `<div class="small muted">Baseline ${f1(r.base)}${r.projPart > 0 && r.share > 0 ? `: ${f1(r.projPart)} from Sleeper’s projection, which already counts this matchup, and ${f1(r.base - r.projPart)} from his scoring average` : r.projPart > 0 ? ', Sleeper’s projection, which already counts this matchup' : ', his scoring average'}. Matchup strength ${spct(r.mult - 1)}${r.share > 0 ? `, applied to the scoring-average part: ${spct(r.eff)} overall` : ', already in the projection'}${r.override != null ? `; your override sets it to ${f1(r.override)}` : ''}.</div>`;
 }
 /* What builds his number, in plain lines: role or doubt, play mix, a teammate's absence, a role change, his volume,
-   then the baseline (unless the three-models box carries it: inBox) and the strongest matchup reasons. */
+   then the baseline (unless the comparison box carries it: inBox) and the strongest matchup reasons. */
 function whyLines(r, inBox) {
   const why = topReasons(r);
   return `${r.role || r.doubt ? `<div class="small"><strong>${esc(r.role ? roleText(r.role) : doubtText(r.doubt))}.</strong></div>` : ''}
@@ -4653,7 +4741,7 @@ function proDetails(r) {
   <details class="more"><summary>Coaching and scheme matchup</summary><div class="section">${schemeBlock(r)}</div></details>`;
 }
 function detailBlock(r) {
-  const cmp = r.status === 'bye' ? '' : modelCompare(r.id, { head: 'Three models, this week', boxed: true, extra: baselineLine(r) });
+  const cmp = r.status === 'bye' ? '' : modelCompare(r.id, { head: 'Benny’s projection vs Sleeper', boxed: true, extra: baselineLine(r) });
   return `<div class="detail"><div class="section">
     <h3 class="dh">Why ${f1(r.mean)} points</h3>
     ${whyLines(r, !!cmp)}
@@ -5378,6 +5466,8 @@ function pCall(id, r) {
   if (state.roster.includes(id)) {
     if (!r) return 'On your roster, with no projection this week.';
     const { starters } = optimize(), s = starters.find(x => x.r?.id === id);
+    // a player whose game has started stays where his league put him, out or not, so say that rather than "start him"
+    if (s && r.status !== 'ok') return `<strong>Already in your lineup.</strong> ${nm} can’t play this week (${esc(outText(r))}), and his game has already started, so there’s nothing left to change. <a href="#lineup" data-tab="lineup">See your lineup</a>`;
     if (s) return `<strong>Start him.</strong> ${nm} is in Benny’s lineup at ${esc(s.slot.label || s.slot.k)} this week. <a href="#lineup" data-tab="lineup">See your lineup</a>`;
     if (r.status !== 'ok') return `<strong>On your bench:</strong> ${esc(outText(r))}.`;
     const ahead = starters.filter(x => x.r && x.slot.elig.includes(r.pos)).sort((a, b) => a.r.mean - b.r.mean)[0];
@@ -5418,7 +5508,7 @@ function withMissed(gs, T) {
 function pOverview(id, u, r, H) {
   const out = [];
   if (r) {
-    const wr = weekRank(r), cmp = r.status === 'bye' ? '' : modelCompare(r.id, { head: 'Three models, this week', boxed: true, extra: baselineLine(r) });
+    const wr = weekRank(r), cmp = r.status === 'bye' ? '' : modelCompare(r.id, { head: 'Benny’s projection vs Sleeper', boxed: true, extra: baselineLine(r) });
     out.push(`<div class="card pweek"><div class="row-head"><h3>Week ${D.week}</h3>${matchCell(r, true)}</div>
       <div class="summary">
         <div><span class="label">Projection</span><span class="big num">${r.status === 'bye' ? 'Bye' : r.status === 'out' ? 'Out' : f1(r.mean)}</span><span class="small muted">${r.status === 'ok' ? `${fmtName()} pts · likely ${f1(r.floor)}–${f1(r.ceil)}` : r.status === 'out' ? `${f1(r.mean)} when he plays` : esc(outText(r))}</span></div>
@@ -6503,6 +6593,15 @@ function viewCompare() {
         <div class="pick-stat"><span class="num">${f1(w.mean)}</span><span class="small muted">projected pts</span></div></div>
       <ul class="pick-why"><li>${esc(`${l.u.name} won’t play this week: ${why}`)}</li>${/^(questionable|doubtful)/i.test(w.inj || '') ? `<li>${newsLinked(esc(`${w.u.name} is ${w.inj.toLowerCase()} too, so check the news before kickoff`), w.id)}</li>` : ''}</ul></div>`;
   }
+  else if (A && Bp && A.status !== 'ok' && Bp.status !== 'ok') {
+    // neither of them plays: his projection is what he'd score healthy, so there is no start to name here
+    trackOnce('ss:' + [a, b].sort().join('|'), 'start_sit_used', { picked: state.compare[0] === a && state.compare[1] === b, pos: A.pos });
+    D.call = null;
+    verdict = `<div class="card pick"><div class="pick-head"><span class="label">Benny’s Pick</span><span class="pill m">Neither plays</span></div>
+      <div class="small">Neither of them can play this week, so there’s no call to make here. Whoever you line up, his number below is what he’d score healthy — an empty slot is a waiver question.</div>
+      <ul class="pick-why"><li>${esc(`${A.u.name} won’t play this week: ${outText(A)}`)}</li><li>${esc(`${Bp.u.name} won’t play this week: ${outText(Bp)}`)}</li></ul>
+      <div class="small"><a href="#waivers" data-tab="waivers">See the pickups that would fill the slot</a></div></div>`;
+  }
   else if (A && Bp) {
     // counted once per pair; "picked" is a pair the user chose, as opposed to the one Start / Sit opens on
     trackOnce('ss:' + [a, b].sort().join('|'), 'start_sit_used', { picked: state.compare[0] === a && state.compare[1] === b, pos: A.pos });
@@ -6517,7 +6616,6 @@ function viewCompare() {
       <div class="meter" aria-label="${esc(A.u.name)} ${pct(pA)}, ${esc(Bp.u.name)} ${pct(1 - pA)}"><span style="width:${pA * 100}%"></span></div>
       <div class="small muted pick-odds">${pw < 0.55 ? 'Too close to call on projections alone; Benny leans this way. Check late injury news, or use Safe or Boom on the Lineup tab to break the tie. ' : ''}Model estimate of the chance to outscore: ${esc(shortName(A.id))} ${pct(pA)}, ${esc(shortName(Bp.id))} ${pct(1 - pA)}. ${calibNote()}</div>
       ${why.length ? `<ul class="pick-why">${why.map(x => `<li>${newsLinked(esc(x), w.id)}</li>`).join('')}</ul>` : ''}
-      ${classicCallNote(A, Bp, w) ? `<div class="small muted">${esc(classicCallNote(A, Bp, w))}</div>` : ''}
       ${gnote ? `<div class="pick-note">${esc(gnote)}</div>` : ''}
       ${modelNote()}</div>`;
     if (!example) {
@@ -6531,7 +6629,7 @@ function viewCompare() {
   const col = r => { if (!r) return `<div class="card small muted">Pick a player.</div>`; const why = topReasons(r);
     return `<div class="card"><div>${playerIdentity(r.u, { size: 'lg', sub: ` ${injPill(r)} · <span title="${esc(gradeTip(r))}">matchup grade ${r.grade}</span>` })}${r.role || r.doubt ? `<div class="small"><strong>${esc(r.role ? roleText(r.role) : doubtText(r.doubt))}.</strong></div>` : ''}${oppText(r) ? `<div class="small muted">${esc(oppText(r))}</div>` : ''}</div>${matchCell(r, true)}${r.game && !r.locked && r.status !== 'bye' ? `<div class="small">${wxLine(r.game)}</div>` : ''}
     <div class="probs"><div><span class="label">Projection</span><span class="num">${r.status === 'bye' ? 'Bye' : f1(r.mean)}</span></div><div><span class="label">Likely range</span><span class="num">${f1(r.floor)}–${f1(r.ceil)}</span></div></div>
-    ${modelCompare(r.id, { head: 'Three models', compact: true })}
+    ${modelCompare(r.id, { head: 'Benny’s projection vs Sleeper', compact: true })}
     ${why.length ? `<ul class="reasons">${why.map(x => `<li class="${x.up ? 'up' : 'down'}"><span class="rv">${spct(x.pct)}</span> ${esc(x.text)}</li>`).join('')}</ul>` : ''}
     ${isPro() ? `<details class="more"><summary>All factors</summary>${factorList(r)}${r.scheme ? `<div class="scheme"><strong>Scheme:</strong> ${esc(r.scheme)}</div>` : ''}</details>
     <details class="more"><summary>Coaching and scheme matchup</summary>${schemeBlock(r)}</details>` : lockLine('Every matchup factor and the coaching matchup')}</div>`; };
@@ -6561,7 +6659,7 @@ function factorReason(r, f) {
 const GRADE_ORDER = 'ABCDF';
 function gradeTip(r) {
   if (r.status === 'bye') return 'Bye week';
-  return `Matchup grade ${r.grade}: this week’s matchup strength for ${r.u.name} is ${spct(r.mult - 1)} (A = +12% or better, F = −12% or worse). Sleeper’s projection already counts the matchup, so it moves only the part of his projection from his scoring average: ${spct(r.eff)} overall. It grades the matchup, not the player, so a strong player with an F can still outscore a weaker player with an A.`;
+  return `Matchup grade ${r.grade}: this week’s matchup strength for ${r.u.name} is ${spct(r.mult - 1)} (A = +12% or better, F = −12% or worse). Sleeper’s projection already counts the matchup, so it moves only the part of his projection from his scoring average: ${spct(r.eff)} overall, before any weather correction. It grades the matchup, not the player, so a strong player with an F can still outscore a weaker player with an A.`;
 }
 /* When Benny picks the player with the worse matchup grade, say why in plain words. */
 function gradeNote(w, l) {
@@ -6699,8 +6797,8 @@ function viewSettings() {
     <div class="field inline"><label for="season">Season</label><input class="inp" id="season" type="number" data-season value="${D.season}" style="width:96px"></div>
   </div>
   <div class="card panel"><h3>Projections</h3>
-    <div class="seg" role="group" aria-label="Projection model">${[['trained', 'Trained'], ['classic', 'Classic']].map(([k, l]) => `<button type="button" data-model="${k}" aria-pressed="${(S.model === 'classic' ? 'classic' : 'trained') === k}">${l}</button>`).join('')}</div>
-    <p class="small muted" style="margin:6px 0 0">${S.model === 'classic' ? 'Classic: Sleeper’s projection blended with each player’s form, moved by the matchup factors and weights below.' : `Trained: models learned from every NFL game since 2013 set each QB, RB, WR and TE’s weekly number and range. Waivers, kickers and D/STs use the classic model and the weights below. Expanded players, Start/Sit and Waivers’ best move also show the trained number beside the classic one and Sleeper’s own. ${D.ml ? (useTrained() ? `Updated ${new Date(D.ml.made).toLocaleString()}.` : `Not available for this week yet, so the classic model is in use.`) : 'Loading…'}`}</p></div>
+    <label class="small" for="trainedOn"><input type="checkbox" id="trainedOn" data-model="${S.model === 'classic' ? 'trained' : 'classic'}" ${S.model === 'classic' ? '' : 'checked'}> Use trained projections</label>
+    <p class="small muted" style="margin:6px 0 0">${S.model === 'classic' ? 'Off: every number uses Benny’s hand-tuned numbers — Sleeper’s projection blended with each player’s form, and moved by the matchup factors and weights below.' : `On: Benny’s projection comes from the model trained on every NFL game since 2013 for running backs, wide receivers, tight ends and quarterbacks, and from Benny’s hand-tuned numbers for kickers, D/STs and anyone the trained model does not cover. Expanded players, Start/Sit and Waivers’ best move show it beside Sleeper’s own. ${D.ml ? (useTrained() ? `Updated ${new Date(D.ml.made).toLocaleString()}.` : 'The trained numbers are not ready for this week yet, so every number is using Benny’s hand-tuned ones.') : 'Loading…'}`}</p></div>
   <div class="card panel"><h3>Model weights</h3>
     ${sl('blend', 'Weekly projection vs. season average', S.blend, 0, 1, 0.05, v => Math.round(v * 100) + '%')}
     ${sl('intensity', 'Matchup strength', S.intensity, 0, 1.5, 0.05, v => Math.round(v * 100) + '%')}
@@ -6712,10 +6810,10 @@ function viewSettings() {
     ${ABBR.map(T => { const s = staffOf(T); const ti = (f, cls = '') => `<input class="inp ${cls}" type="text" id="st-${T}-${f}" data-staff="${T}.${f}" value="${esc(s[f])}" aria-label="${T} ${f}">`; const cb = f => `<input type="checkbox" id="st-${T}-${f}" data-staff="${T}.${f}" ${s[f] ? 'checked' : ''} aria-label="${T} ${f}">`; return `<tr><td><strong>${T}</strong></td><td class="l">${ti('hc')}</td><td class="l">${ti('offCaller')}</td><td class="l">${cb('offNew')}</td><td class="l">${ti('offPrev', 'ab')}</td><td class="l">${ti('defCaller')}</td><td class="l">${cb('defNew')}</td><td class="l">${ti('defPrev', 'ab')}</td></tr>`; }).join('')}
     </tbody></table></div><div class="toolbar"><button type="button" class="btn" data-act="resetstaff">Restore researched staffs</button></div></div>
   <div class="card panel"><details class="how"><summary>How the projection works</summary>
-    <ol><li><strong>Trained model</strong> (the default): for quarterbacks, running backs, receivers and tight ends, models trained on every NFL game since 2013 start from Sleeper’s projection, take out how far Sleeper has run high or low at the position lately, and correct it from usage (targets, carries, snaps), role and depth chart, the betting line, the opponent, the weather and injuries. They’re retrained during the season, and their ranges come from how far scores landed from their projections in past seasons. The steps below are the classic model, which Waivers, kickers and D/STs always use, and everyone when Classic is chosen above. Expanded players, Start/Sit and Waivers’ best move show the trained number beside the classic one and Sleeper’s own projection, so you can see where they differ (Sleeper’s comes with no range).</li>
+    <ol><li><strong>Benny’s projection</strong> (with the switch above on): for quarterbacks, running backs, receivers and tight ends, models trained on every NFL game since 2013 start from Sleeper’s projection, take out how far Sleeper has run high or low at the position lately, and correct it from usage (targets, carries, snaps), role and depth chart, the betting line, the opponent, the weather and injuries. They’re retrained during the season, and their ranges come from how far scores landed from their projections in past seasons. Kickers, D/STs and Waivers use Benny’s hand-tuned numbers, described in the steps below, and so does everyone when the switch above is off. Expanded players, Start/Sit and Waivers’ best move show Benny’s number beside Sleeper’s own projection, so you can see where they differ (Sleeper’s comes with no range).</li>
     <li><strong>Base:</strong> Sleeper’s weekly projection, converted to each team’s scoring (PPR, half-PPR or standard), blended with the player’s season average (slider above). A healthy player Sleeper doesn’t project while it projects a teammate at his position is a backup, with a base of 0 however he scored filling in. When the projection is under half or over 1.6× his average, his role changed and the projection leads (90%).</li>
     <li><strong>Matchup factors</strong>, each capped at ±25%: fantasy points the opponent allows to the position; secondary (pass yards allowed) or run defense (yards per carry allowed, plus the player’s own line); sacks allowed by the offense vs. sacks by the opposing defense; the team’s Vegas implied total and spread, with the opponent’s record; the offense’s pass rate and pace; and the opponent’s defensive roster changes (signings, trades, injuries) that its stats don’t show yet. Together they’re capped at ±20%, and they move only the season-average part of the base, since Sleeper’s projection already counts the matchup.</li>
-    <li><strong>Weather &amp; stadium:</strong> domes and closed retractable roofs give passers and kickers a small lift. Outdoors, the forecast for the three hours from kickoff (Open-Meteo) moves points between passing, running and kicking: wind over 10 mph hurts deep passing and kickers most, rain and snow add carries, and freezing cold costs kickers and passers a little. The betting total already lowers everyone in bad weather, so this factor doesn’t cut them all again. Each player’s role sets how much he feels it (a deep threat more than a slot receiver, a running quarterback less than a pocket passer), and his own scores indoors vs. outdoors are shown for context but don’t move the projection. Like every matchup factor, it moves only the part of the projection that comes from his scoring average, since Sleeper’s projection already counts the weather.</li>
+    <li><strong>Weather &amp; stadium:</strong> domes and closed retractable roofs give passers and kickers a small lift. Outdoors, the forecast for the three hours from kickoff (Open-Meteo) moves points between passing, running and kicking: wind over 10 mph hurts deep passing and kickers most, rain and snow add carries, and freezing cold costs kickers and passers a little. The betting total already lowers everyone in bad weather, so this factor doesn’t cut them all again. Each player’s role sets how much he feels it (a deep threat more than a slot receiver, a running quarterback less than a pocket passer), and his own scores indoors vs. outdoors are shown for context but don’t move the projection. Like every matchup factor, this part moves only the projection that comes from his scoring average. On top of it, a measured amount comes straight off the projection when the weather is rough: for a full dose of it (20 mph wind, heavy rain, or half an inch of snow), about 2.8 points off a quarterback, 1.3 off a receiver and 0.75 off a tight end, and nothing off a running back or a kicker. That is measured from every 2025 game and from ten weeks of this site’s own frozen forecasts, and it is larger than what the factor above takes off, which is why it is separate.</li>
     <li><strong>Scheme history:</strong> each team’s numbers blend ${D.season} games with last season. When the play-caller is unchanged, last season counts as ${S.priorWeeks} games. When the play-caller is new, it counts as at most 1.5 games, mixed with the new coach’s old team, and the player’s range widens by 10%.</li>
     <li><strong>Probabilities:</strong> scores are treated as a bell curve around the projection, with spread from the player’s weekly scores (shrunk toward a typical spread for the position). A lineup’s range allows for teammates and opponents scoring together (a QB and his receivers most). Every week’s forecasts are frozen before kickoff and later checked against what players scored.</li>
     <li><strong>Lineup:</strong> an exact assignment fills every slot to maximize the chosen strategy. Bye weeks and players ruled Out or on IR sit automatically. A questionable or doubtful player counts at his chance to play. Win chance (Pro, Sleeper leagues) compares your lineup’s total with your opponent’s, both spreads and how teammates and opponents in the same game score together, and picks the lineup most likely to win.</li></ol></details>

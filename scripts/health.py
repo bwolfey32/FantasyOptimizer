@@ -5,8 +5,8 @@ Usage: python3 scripts/health.py [--warnings FILE] [--summary FILE]
 The refresh keeps last run's files whenever a step fails (`|| echo ... kept from the last run`), so the site keeps
 working, but a step that fails every run would go unnoticed. This runs last in .github/workflows/refresh-data.yml and
 exits 1 when something has gone stale, which fails the run, and GitHub emails the repository's owner:
-  - model/proj.json isn't for the snapshot's week: the trained projections didn't update, and the site has fallen back
-    to the classic model
+  - model/proj.json isn't for the snapshot's week: the trained projections didn't update, and the site is using
+    Benny's hand-tuned numbers
   - players/data/index.json is over 48 hours old: the player history has failed to rebuild twice (it runs daily)
   - there are fewer than 500 player pages
 Warnings (printed as annotations, the run still passes): an nflverse file served from an old cached copy because none
@@ -47,10 +47,10 @@ def main():
     if not snap:
         errors.append("snapshot.json is missing or unreadable.")
     elif not proj:
-        errors.append("model/proj.json is missing: the site shows the classic model.")
+        errors.append("model/proj.json is missing: the site is using Benny's hand-tuned numbers.")
     elif (proj.get("season"), proj.get("week")) != (snap.get("season"), snap.get("week")):
         errors.append(f"Trained projections are for {proj.get('season')} week {proj.get('week')}, the snapshot for {snap['season']} week {snap['week']}: "
-                      "scripts/model/predict.py is failing, and the site has fallen back to the classic model.")
+                      "scripts/model/predict.py is failing, and the site is using Benny's hand-tuned numbers.")
 
     idx = load("players/data/index.json")
     if not idx:

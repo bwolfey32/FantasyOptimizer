@@ -20,6 +20,11 @@ general NFL situations do better, judged only on seasons they never trained on.
 | **Chance-to-outscore score** (Brier, lower is better), 2019-24 / 2025 / 2026 | **0.2132 / 0.2107** / 0.2121 | 0.2154 / 0.2135 / **0.2114** | – |
 | Scores inside the likely range (target 50%), 2019-24 / 2025 / 2026 | 53% / 53% / **52%** | 51% / 51% / 45% | – |
 
+These tables come from `scripts/model/backtest.py final` on the fixtures it builds, whose output lives in the gitignored
+`scripts/model/out/backtest`. The Hand-tuned column is Benny's hand-tuned numbers, replayed on those same weeks. The site's own
+30-week replay in [backtest-report.md](backtest-report.md) covers 2025 weeks 2-18 and 2026 weeks 1-13 and scores a
+different set of player-weeks, so its averages are not meant to be read line for line against these.
+
 | Waivers' values, 2-4 weeks ahead | Trained | Benny today | Sleeper (this week's) |
 |---|---|---|---|
 | Average miss, 2019-24 / 2025 / 2026 | 5.45 / 5.42 / 5.33 | **5.39 / 5.35 / 5.25** | 5.53 / 5.52 / 5.30 |
@@ -42,7 +47,9 @@ In plain terms:
 
 ## What the trained model is
 
-Two models per position (QB, RB, WR, TE), retrained every two weeks during the season on everything played so far:
+Two models per position (QB, RB, WR, TE). The live retrain (`.github/workflows/retrain-model.yml`, every Tuesday
+13:00 UTC) rebuilds the next-week mean models on everything played so far and commits `scripts/model/models`; the
+2-4 week models and the range models keep their last training, because rebuilding them needs the full backtest:
 
 - **Next week** (`B-hl3-bsldb-md300-h1-rt2`) starts from Sleeper's projection, *corrected for how far Sleeper has been off
   at that position lately*, and learns how much to move it from:
@@ -72,7 +79,7 @@ The first version (this morning) tied Benny today a week ahead and lost on Waive
 |---|---|
 | First version (start from Sleeper, one model for next week) | 5.229 |
 | + weekly depth charts (nflverse; a player's depth after skipping teammates who are out) | 5.225 |
-| + retrain every two weeks during the season | 5.205 |
+| + retrain during the season as the weeks come in | 5.205 |
 | + track Sleeper's recent bias at each position, and start from Sleeper's projection less that bias | **5.194** |
 | Benny today's own number as the starting point instead (model C) | 5.209 (no gain) |
 | Retraining with extra weight on the current season | worse (5.219) |
@@ -130,33 +137,33 @@ and tight ends are even.
 
 ## Through the page: lineups, Start/Sit and Waivers
 
-The numbers above score forecasts. This replay runs `index.html` itself on every week of 2019-26, once on the classic
-model and once on the trained one (`backtest.py fixtures`, then `replay.py configs … --dir fixtures-ml`, then
+The numbers above score forecasts. This replay runs `index.html` itself on every week of 2019-26, once on Benny's
+hand-tuned numbers and once on the trained model (`backtest.py fixtures`, then `replay.py configs … --dir fixtures-ml`, then
 `analyze.py trained:NAME`). It sets each synthetic roster's lineup, makes every Start/Sit call and Waivers move, and
 scores them with what happened.
 
 | | 2019-24 | 2025 | 2026 wk 1-4 |
 |---|---|---|---|
-| Average miss, classic / trained (same player-weeks) | 5.110 / **5.078** | **5.008** / 5.055 | 5.126 / 5.135 |
-| Chance-to-outscore score, classic / trained | 0.2188 / **0.2169** | 0.2178 / **0.2146** | 0.2163 / 0.2169 |
-| Scores inside the likely range, classic / trained | 51.8% / 53.4% | 51.0% / 52.2% | 45.6% / **50.3%** |
-| **Lineup points a week, trained over classic** (per roster) | **+0.47 ± 0.23** (1,300 roster-weeks) | −0.42 ± 0.46 | +0.48 ± 1.08 |
+| Average miss, hand-tuned / trained (same player-weeks) | 5.110 / **5.078** | **5.008** / 5.055 | 5.126 / 5.135 |
+| Chance-to-outscore score, hand-tuned / trained | 0.2188 / **0.2169** | 0.2178 / **0.2146** | 0.2163 / 0.2169 |
+| Scores inside the likely range, hand-tuned / trained | 51.8% / 53.4% | 51.0% / 52.2% | 45.6% / **50.3%** |
+| **Lineup points a week, trained over hand-tuned** (per roster) | **+0.47 ± 0.23** (1,300 roster-weeks) | −0.42 ± 0.46 | +0.48 ± 1.08 |
 
-**Waivers stays on the classic model.** With the trained numbers, Waivers' Best moves realized 1.1 points less each over
+**Waivers stays on Benny's hand-tuned numbers.** With the trained numbers, Waivers' Best moves realized 1.1 points less each over
 2019-24 (95% interval −1.9 to −0.3, resampling whole roster-seasons), the same with or without the trained values for
 later weeks. The two models made the same move 77% of the time. Where they differed, the trained one's quarterback
-pickups realized −3.9 (71 moves) against the classic one's +5.5. The classic model's lean toward the top quarterbacks,
-most of them already rostered, had been holding back swaps on edges smaller than the week-to-week noise. So the page
-uses the trained numbers for the weekly projection (Lineup, Start/Sit, Benny's Moves, Grade, Win chance) and the ranges,
-and keeps Waivers, this week's value included, on the classic numbers (`TRAINED.waivers` in `index.html`). Replayed
-that way, Waivers makes exactly the classic moves.
+pickups realized −3.9 (71 moves) against the hand-tuned numbers' +5.5. The hand-tuned numbers' lean toward the top
+quarterbacks, most of them already rostered, had been holding back swaps on edges smaller than the week-to-week noise.
+So the page uses the trained numbers for the weekly projection (Lineup, Start/Sit, Benny's Moves, Grade, Win chance) and
+the ranges, and keeps Waivers, this week's value included, on Benny's hand-tuned numbers (`TRAINED.waivers` in
+`index.html`). Replayed that way, Waivers makes exactly the hand-tuned moves.
 
-## What's live (October 6, 2026)
+## What's live
 
-The trained model is the default for every QB, RB, WR and TE's weekly number and range. Waivers, kickers and D/STs stay
-on the classic model, and Settings → Projections → Classic switches everything back. `scripts/model/predict.py` writes
+The trained model is the default for every QB, RB, WR and TE's weekly number and range. Waivers, kickers and D/STs use
+Benny's hand-tuned numbers, and Settings → Projections → Use trained projections turned off uses them for every player. `scripts/model/predict.py` writes
 `model/proj.json` after every data refresh, and `.github/workflows/retrain-model.yml` retrains next week's model every
-Tuesday. The comparison below is the decision as it stood before that.
+Tuesday. The comparison below records the decision as it stood before the trained model became the default.
 
 ## Choosing between them
 
@@ -170,8 +177,9 @@ tuned on, it wins by 1.1%, but most of that is 2019-22. The options:
    needs about three weeks to catch up.
 3. **Average the two** for the weekly number. Their errors are nearly the same, so the gain is small. Two to four weeks
    ahead, averaging gives up the trained model's unbiasedness for Benny today's better average miss.
-4. **Wait for more 2026 weeks.** Both models are close enough that 4 held-out weeks can't separate them. By midseason
-   there will be 10.
+4. **Rerun with more 2026 weeks.** Both models are close enough that four held-out weeks can't separate them. Thirteen
+   2026 weeks are now played and scored, so the next run of `scripts/model/backtest.py final` scores thirteen instead of
+   four.
 
 ## Limitations
 
@@ -187,7 +195,7 @@ tuned on, it wins by 1.1%, but most of that is 2019-22. The options:
 ## How to rerun
 
 ```
-python scripts/model/dataset.py --sleeper --classic           # history; --classic needs the replay below first
+python scripts/model/dataset.py --sleeper --classic           # history; the hand-tuned column needs the replay below first
 python -m pytest tests/test_features.py                       # leakage and data checks
 python scripts/backtest/build_fixtures.py --weeks 2018:2-17,2019:2-17,2020:2-17,2021:2-18,2022:2-18,2023:2-18,2024:2-18,2025:2-18,2026:1-4
 python scripts/backtest/replay.py baseline                    # Benny today on every week (about 5 minutes)
@@ -197,4 +205,8 @@ python scripts/model/train.py B-hl3-bsldb-md300-h1-rt2 C-hl3-bcl-md300-far  # th
 ```
 
 Config names read `VARIANT-hlN[-tags]` (`train.config()` lists the tags). Results go to `scripts/model/out/backtest/`
-(`final.json`, and per-config out-of-season predictions that reruns reuse).
+(`final.json`, and per-config out-of-season predictions that reruns reuse). `scripts/model/out` is not committed: the
+Model explorer's accuracy and calibration tabs and `backtest.py fixtures` need its artifacts (`final-near.parquet`),
+so they run where a backtest has been run on that machine. `scripts/model/export_viz.py` rebuilds those blocks of
+`model/viz.json` there; where the artifacts are absent it refreshes the week's numbers and carries the other blocks
+over from the `model/viz.json` already on the site.

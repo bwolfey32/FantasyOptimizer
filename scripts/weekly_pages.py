@@ -115,6 +115,13 @@ def pname(r):
     return f'<a href="/players/{slug}/" style="color:inherit">{esc(r["name"])}</a>' if slug else esc(r["name"])
 
 
+def tscroll(label):
+    """Opens the wrapper for a table that can be wider than the screen. Without a tab stop the columns past the right
+    edge are reachable only by swiping or dragging, which axe reports as scrollable-region-focusable; the name is what
+    a screen reader reads when the wrapper takes focus."""
+    return f'<div class="tscroll" tabindex="0" role="region" aria-label="{esc(label)}">'
+
+
 def page(slug, d, title, desc, h1, intro, body, cta, path=None, ld=None, image=None, head=""):
     """One page of the static site: the site's look (light and dark), header, the page's sections, a link into the app,
     footer. The weekly pages by slug; player pages (scripts/player_pages.py) give their own path, JSON-LD and image, and no
@@ -205,6 +212,8 @@ footer a {{ color: var(--muted); }}
 
 def rankings_page(d):
     wk, body = d["week"], []
+    body.append('<p>Weekly rankings cover QB, RB, WR, TE, K and D/ST with projected points, a likely range and a matchup grade, refreshed on every '
+                'data refresh. The models read usage, opponent, betting lines, injuries and weather.</p>')
     body.append('<div class="jump">' + "".join(f'<a href="#{p.lower()}">{lab(p)}</a>' for p in d["rankings"]) + "</div>")
     for p, rows in d["rankings"].items():
         trs = "".join(
@@ -213,7 +222,7 @@ def rankings_page(d):
             f'<td class="l">{esc(opp_txt(r))}</td><td><span class="g g-{r["grade"][0]}">{esc(r["grade"])}</span></td>'
             f'<td><strong>{r["proj"]:.1f}</strong></td><td class="hide-s muted">{r["lo"]:.1f}–{r["hi"]:.1f}</td></tr>'
             for i, r in enumerate(rows))
-        body.append(f'<h2 id="{p.lower()}">{POS_NAME[p]}</h2><div class="tscroll"><table><thead><tr><th>#</th><th class="l">Player</th><th class="l">Opponent</th>'
+        body.append(f'<h2 id="{p.lower()}">{POS_NAME[p]}</h2>{tscroll(POS_NAME[p] + " table")}<table><thead><tr><th>#</th><th class="l">Player</th><th class="l">Opponent</th>'
                     f'<th title="How favorable the matchup is, A to F">Matchup</th><th>Proj</th><th class="hide-s">Likely range</th></tr></thead><tbody>{trs}</tbody></table></div>')
     top = ", ".join(f'{d["rankings"][p][0]["name"]} ({lab(p)})' for p in ("QB", "RB", "WR", "TE") if d["rankings"].get(p))
     return page("rankings", d,
@@ -243,7 +252,8 @@ def pill(r):
 def waiver_page(d):
     w0, w1 = d["waiverWeeks"]
     span = f"week {w0}" if w0 == w1 else f"weeks {w0}–{w1}"
-    body = ['<div class="jump">' + "".join(f'<a href="#{p.lower()}">{lab(p)}</a>' for p in d["waivers"]) + "</div>"]
+    body = ['<p>Waiver picks are ranked by the points they add to a lineup over the next four weeks, counting bye weeks and injuries. The public list covers players rostered in fewer than 50% of ESPN leagues; the app ranks adds against your own roster.</p>',
+            '<div class="jump">' + "".join(f'<a href="#{p.lower()}">{lab(p)}</a>' for p in d["waivers"]) + "</div>"]
     for p, rows in d["waivers"].items():
         if not rows:
             continue
@@ -256,7 +266,7 @@ def waiver_page(d):
             f'{("<div class=small>" + esc(cap("; ".join(r["notes"]))) + "</div>") if r["notes"] else ""}</td>'
             f'<td>{"&lt;1" if r["own"] < 1 else round(r["own"])}%</td><td>{r["ppg"]:.1f}</td><td><strong>{r["next"]:.1f}</strong></td><td class="l hide-s">{sched(r)}</td></tr>'
             for i, r in enumerate(rows))
-        body.append(f'<h2 id="{p.lower()}">{POS_NAME[p]}</h2><div class="tscroll"><table><thead><tr><th>#</th><th class="l">Player</th><th title="Share of ESPN leagues that roster him">Rostered</th>'
+        body.append(f'<h2 id="{p.lower()}">{POS_NAME[p]}</h2>{tscroll(POS_NAME[p] + " table")}<table><thead><tr><th>#</th><th class="l">Player</th><th title="Share of ESPN leagues that roster him">Rostered</th>'
                     f'<th title="Projected points a game, rest of season">Pts/g</th><th title="Projected points over {span}, byes and injuries counted">Next {w1 - w0 + 1}</th><th class="l hide-s">Schedule</th></tr></thead><tbody>{trs}</tbody></table></div>')
     top = ", ".join(f'{rows[0]["name"]} ({lab(p)})' for p, rows in d["waivers"].items() if rows and p in ("QB", "RB", "WR", "TE"))
     return page("waiver-wire", d,
@@ -283,10 +293,12 @@ def defense_page(d):
         f'<tr><td class="l"><strong>{esc(r["team"])}</strong> <span class="muted small">{esc(r["nick"])} {esc(r["rec"])}</span></td><td class="l hide-s">{esc("Bye" if not r["opp"] else ("vs " if r["home"] else "@ ") + r["opp"])}</td>'
         + "".join(f"<td>{cell(r, k)}</td>" for k in ("QB", "RB", "WR", "TE", "K")) + "</tr>"
         for r in rows)
-    body = (f'<h2 id="dst">D/ST rankings, week {wk}</h2><div class="tscroll"><table><thead><tr><th>#</th><th class="l">D/ST</th><th class="l">Opponent</th><th>Matchup</th><th>Proj</th><th class="hide-s">Likely range</th></tr></thead><tbody>{trs}</tbody></table></div>'
+    body = ('<p>Every defense is ranked by points allowed in PPR, with the points each gives up to QB, RB, WR, TE and kicker, and a matchup grade. It '
+            'also counts signings, trades and injuries a defense’s stats have not caught up with yet.</p>'
+            f'<h2 id="dst">D/ST rankings, week {wk}</h2>{tscroll(f"D/ST rankings, week {wk}")}<table><thead><tr><th>#</th><th class="l">D/ST</th><th class="l">Opponent</th><th>Matchup</th><th>Proj</th><th class="hide-s">Likely range</th></tr></thead><tbody>{trs}</tbody></table></div>'
             f'<h2 id="allowed">Fantasy points allowed by position</h2><p class="small muted" style="margin:0">Per game, this season blended with last by how much each staff carried over. '
             "The small number is the rank: 1 allows the most, the softest matchup. Softest defenses overall first.</p>"
-            f'<div class="tscroll"><table><thead><tr><th class="l">Defense</th><th class="l hide-s">Week {wk}</th><th>vs QB</th><th>vs RB</th><th>vs WR</th><th>vs TE</th><th>vs K</th></tr></thead><tbody>{trs2}</tbody></table></div>')
+            f'{tscroll("Fantasy points allowed by position")}<table><thead><tr><th class="l">Defense</th><th class="l hide-s">Week {wk}</th><th>vs QB</th><th>vs RB</th><th>vs WR</th><th>vs TE</th><th>vs K</th></tr></thead><tbody>{trs2}</tbody></table></div>')
     top = ", ".join(r["name"] for r in d["dst"][:3])
     return page("defense-rankings", d,
                 f"Week {wk} Fantasy Defense Rankings (D/ST) & Matchups | Benny’s Picks",
@@ -321,6 +333,8 @@ def weather_page(d):
                 "The forecast for the three hours from kickoff at every open-air stadium, from Open-Meteo; domes and retractable roofs play without weather. "
                 "Wind over 10 mph hurts deep passing and kickers most, rain and snow shift work to running backs, and freezing cold costs kickers and passers a little. "
                 "The percentages are how much the conditions move each player’s projection.",
+                '<p>Kickoff forecasts for every open-air stadium from Open-Meteo, covering the three hours from kickoff, plus the players the wind, rain, '
+                'snow and cold move most. Domes play without weather.</p>'
                 f'<div class="games">{"".join(cards)}</div>',
                 ("See how the weather moves the players on your own roster, game by game.", "#research-weather", "Open the weather"),
                 head=WX_FX)
@@ -357,7 +371,7 @@ def hub_page(d):
 
 def sitemap(d):
     day = (d["createdAt"] or datetime.now(timezone.utc).isoformat())[:10]
-    urls = [("/", None, "daily"), ("/weekly/", day, "daily")] + [(f"/weekly/{s}/", day, "daily") for s, _ in PAGES] + [("/privacy.html", None, "yearly"), ("/terms.html", None, "yearly"), ("/about.html", None, "yearly"), ("/contact.html", None, "yearly")]
+    urls = [("/", None, "daily"), ("/weekly/", day, "daily")] + [(f"/weekly/{s}/", day, "daily") for s, _ in PAGES] + [("/model.html", None, "daily"), ("/docs/how-a-projection-is-built.md", None, "monthly"), ("/docs/model-report.md", None, "monthly"), ("/docs/backtest-report.md", None, "monthly"), ("/docs/system-map.md", None, "monthly"), ("/privacy.html", None, "yearly"), ("/terms.html", None, "yearly"), ("/about.html", None, "yearly"), ("/contact.html", None, "yearly")]
     # the player pages that exist (a slug is kept for a player whose page was later left out)
     pages = sorted(s for s in set(SLUGS.values()) if os.path.exists(os.path.join(ROOT, "players", s, "index.html")))
     if pages:

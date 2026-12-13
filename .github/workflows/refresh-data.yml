@@ -54,6 +54,12 @@ jobs:
           pip install -q -r scripts/model/requirements.txt
           python3 scripts/model/predict.py 2> >(tee -a "$RUNNER_TEMP/warnings.log" >&2) || echo "Trained projections kept from the last run"
 
+      # everything the site's model explorer draws (model/viz.json): this week's rows from the projections just written
+      # and the committed models, while the accuracy, calibration and partial dependence that only a long backtest can
+      # produce are carried over from the last file; a failure here keeps the last one, which the commit step publishes
+      - name: Refresh the model explorer's data
+        run: python3 scripts/model/export_viz.py || echo "Model explorer data kept from the last run"
+
       # checks the frozen forecasts of finished weeks against what players scored; a failure here never blocks the snapshot
       - name: Check past forecasts against results
         run: python3 scripts/calibrate.py || echo "Calibration skipped this run"
@@ -90,7 +96,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898583+github-actions[bot]@users.noreply.github.com"
-          for p in snapshot.json forecasts calibration.json player-ids.json share-players.json news players weekly sitemap.xml model; do if [ -e "$p" ]; then git add "$p"; fi; done
+          for p in snapshot.json forecasts forecasts-ml calibration.json player-ids.json share-players.json news players weekly sitemap.xml model; do if [ -e "$p" ]; then git add "$p"; fi; done
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Refresh data snapshot"
           git pull --rebase --autostash

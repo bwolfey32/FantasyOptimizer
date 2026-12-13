@@ -106,6 +106,31 @@ if fc:
         json.dump({"season": snap["season"], "week": snap["week"], "made": snap["createdAt"],
                    "fc": {pid: row[:2] for pid, row in fc.items()}, "fut": fut}, f, separators=(",", ":"))
 
+# Benny's trained numbers, kept one file per week: model/proj.json is overwritten every week, and the crawlable pages
+# want to publish what his model projected against what he scored, which needs the week as it was. forecasts-ml/ is its
+# own folder because calibrate.py and scripts/backtest/analyze.py glob forecasts/ for *-w*.json and expect the classic
+# six-element row. The first export of a week wins, so a retrain part-way through a week can't rewrite the record;
+# rows are proj.json's own, where slot 0 is his PPR projection and slot 2 its standard deviation. Nothing is scored here.
+try:
+    with open(os.path.join(os.path.dirname(os.path.abspath(out_path)), "model", "proj.json"), encoding="utf-8") as f:
+        ml = json.load(f)
+except (OSError, ValueError):
+    ml = None
+if ml and ml.get("ids") and ml.get("season") == snap["season"] and ml.get("week") == snap["week"]:
+    adir = os.path.join(os.path.dirname(os.path.abspath(out_path)), "forecasts-ml")
+    os.makedirs(adir, exist_ok=True)
+    apath = os.path.join(adir, "%d-w%02d.json" % (snap["season"], snap["week"]))
+    if os.path.exists(apath):
+        print(f"Trained forecasts: {os.path.basename(apath)} already kept for this week, left as it was")
+    else:
+        with open(apath, "w", encoding="utf-8") as f:
+            json.dump({"season": snap["season"], "week": snap["week"], "made": ml.get("made"),
+                       "frozen": snap["createdAt"], "ids": ml["ids"]}, f, separators=(",", ":"), sort_keys=True)
+        print(f"Trained forecasts: {len(ml['ids'])} players frozen to {os.path.basename(apath)}")
+elif ml:
+    print(f"WARNING extract_snapshot: model/proj.json is for {ml.get('season')} week {ml.get('week')}, not "
+          f"{snap['season']} week {snap['week']}, so no trained forecast was archived for this week", file=sys.stderr)
+
 with open(out_path, "w", encoding="utf-8") as f:
     json.dump(snap, f, ensure_ascii=False, separators=(",", ":"))
 print(f"Saved snapshot for {snap['season']} week {snap['week']}: {len(snap['proj'])} players, created {snap['createdAt']}")
