@@ -168,9 +168,13 @@ function waiversOf(W, roster, owned) {
   const replAt = wi => Object.fromEntries(POS.map(P => { const v = Wv.pool.filter(id => D.U.get(id).pos === P).map(id => Wv.V[id][wi]).sort((a, b) => b - a); return [P, v[Math.min(2, v.length - 1)] || 0]; }));
   const moves = Wv.moves.map(m => {
     const nr = ids.filter(x => x !== m.d).concat(m.f), per = [], perL = [];
+    // the page discounts a TE or RB move where the gain is built (REALIZE in index.html); the driver recomputes the
+    // weekly deltas from raw values, so it applies the same factor here — otherwise `per` is a promise the page no
+    // longer makes and sumCheck (per against hz) checks nothing
+    const k = (ev('REALIZE') || {})[D.M[m.f].pos] ?? 1;
     for (let wi = 0; wi < m.H; wi++) {
       const R = wi || !live ? replAt(wi) : null, L2 = bestLineup(nr, wi, Wv.V, slots, R, Wv.HCW), B = Wv.base[wi];
-      per.push(r2((L2.total + L2.depth) - (B.total + B.depth))); perL.push(r2(L2.total - B.total));
+      per.push(r2(((L2.total + L2.depth) - (B.total + B.depth)) * k)); perL.push(r2((L2.total - B.total) * k));
     }
     const r = D.M[m.f], pp = D.prevPPG?.[m.f], bp = bumpOf(m.f), fi = fillInFor(m.f);
     return { f: m.f, d: m.d, name: D.U.get(m.f).name, pos: r.pos, team: r.T, dname: m.d ? D.U.get(m.d).name : null, hz: r2(m.hz), strength: r2(m.strength),

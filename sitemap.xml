@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://bennyspicks.us/</loc><changefreq>daily</changefreq></url>
-  <url><loc>https://bennyspicks.us/weekly/</loc><lastmod>2026-10-07</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://bennyspicks.us/weekly/waiver-wire/</loc><lastmod>2026-10-07</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://bennyspicks.us/weekly/rankings/</loc><lastmod>2026-10-07</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://bennyspicks.us/weekly/defense-rankings/</loc><lastmod>2026-10-07</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://bennyspicks.us/weekly/weather/</loc><lastmod>2026-10-07</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://bennyspicks.us/weekly/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://bennyspicks.us/weekly/waiver-wire/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://bennyspicks.us/weekly/rankings/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://bennyspicks.us/weekly/defense-rankings/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://bennyspicks.us/weekly/weather/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://bennyspicks.us/model.html</loc><changefreq>daily</changefreq></url>
   <url><loc>https://bennyspicks.us/privacy.html</loc><changefreq>yearly</changefreq></url>
   <url><loc>https://bennyspicks.us/terms.html</loc><changefreq>yearly</changefreq></url>
   <url><loc>https://bennyspicks.us/about.html</loc><changefreq>yearly</changefreq></url>
@@ -15,6 +16,7 @@
   <url><loc>https://bennyspicks.us/players/aaron-rodgers/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/adam-trautman/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/adonai-mitchell/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/adrian-martinez/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/aidan-oconnell/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/aj-barner/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/aj-brown/</loc><changefreq>weekly</changefreq></url>
@@ -27,6 +29,7 @@
   <url><loc>https://bennyspicks.us/players/ameer-abdullah/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/amon-ra-st-brown/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/andrei-iosivas/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/andrew-armstrong/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/andrew-beck/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/andy-dalton/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/andy-jones/</loc><changefreq>weekly</changefreq></url>
@@ -47,7 +50,9 @@
   <url><loc>https://bennyspicks.us/players/barion-brown/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/bauer-sharp/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/beaux-collins/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/behren-morton/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/ben-roethlisberger/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/ben-sims/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/ben-sinnott/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/ben-skowronek/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/ben-vansumeren/</loc><changefreq>weekly</changefreq></url>
@@ -64,6 +69,7 @@
   <url><loc>https://bennyspicks.us/players/braelon-allen/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/brandin-cooks/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/brandon-aiyuk/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/brandon-allen/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/brandon-johnson/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/brandon-smith/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/brashard-smith/</loc><changefreq>weekly</changefreq></url>
@@ -72,6 +78,7 @@
   <url><loc>https://bennyspicks.us/players/breece-hall/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/brenden-bates/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/brenen-thompson/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/brennan-presley/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/brenton-strange/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/brett-rypien/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/brevin-jordan/</loc><changefreq>weekly</changefreq></url>
@@ -86,10 +93,12 @@
   <url><loc>https://bennyspicks.us/players/brock-wright/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/bronson-kaufusi/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/bryce-lance/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/bryce-oliver/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/bryce-young/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/brycen-tremayne/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/bub-means/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/bucky-irving/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/cade-klubnik/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/cade-otton/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/cade-stover/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/caleb-douglas/</loc><changefreq>weekly</changefreq></url>
@@ -99,9 +108,12 @@
   <url><loc>https://bennyspicks.us/players/cam-grandy/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/cam-skattebo/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/cam-ward/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/camden-brown/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/cameron-latu/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/carlos-washington/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/carnell-tate/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/carsen-ryan/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/carson-beck/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/carson-steele/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/carson-wentz/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/carter-runyon/</loc><changefreq>weekly</changefreq></url>
@@ -133,6 +145,7 @@
   <url><loc>https://bennyspicks.us/players/cj-donaldson/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/cj-stroud/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/cj-williams/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/clayton-tune/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/cody-schrader/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/cody-white/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/colbie-young/</loc><changefreq>weekly</changefreq></url>
@@ -150,6 +163,7 @@
   <url><loc>https://bennyspicks.us/players/craig-reynolds/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/cyrus-allen/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/dak-prescott/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/dalen-cambre/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/dallas-goedert/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/dalton-kincaid/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/dalton-schultz/</loc><changefreq>weekly</changefreq></url>
@@ -174,8 +188,11 @@
   <url><loc>https://bennyspicks.us/players/david-sills/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/davis-allen/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/davis-mills/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/davon-booth/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/dawson-knox/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/dean-connors/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/deandre-carter/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/dee-eskridge/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/deebo-samuel/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/deejay-dallas/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/deion-burks/</loc><changefreq>weekly</changefreq></url>
@@ -202,6 +219,7 @@
   <url><loc>https://bennyspicks.us/players/dj-herman/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/dj-montgomery/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/dj-moore/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/dj-uiagalelei/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/dk-metcalf/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/dohnte-meyers/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/dominic-lovett/</loc><changefreq>weekly</changefreq></url>
@@ -224,10 +242,12 @@
   <url><loc>https://bennyspicks.us/players/ej-jenkins/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/eli-heidenreich/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/eli-raridon/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/eli-stowers/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/elic-ayomanor/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/elijah-arroyo/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/elijah-higgins/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/elijah-mcguire/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/elijah-mitchell/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/elijah-moore/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/elijah-sarratt/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/emanuel-wilson/</loc><changefreq>weekly</changefreq></url>
@@ -238,9 +258,11 @@
   <url><loc>https://bennyspicks.us/players/eric-gray/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/eric-saubert/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/erick-all/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/erik-ezukanma/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/evan-engram/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/evan-hull/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/feleipe-franks/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/fernando-mendoza/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/foster-moreau/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/frank-gore/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/gabe-davis/</loc><changefreq>weekly</changefreq></url>
@@ -260,6 +282,9 @@
   <url><loc>https://bennyspicks.us/players/gunnar-helm/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/gunner-olszewski/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/harold-fannin/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/harrison-bryant/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/harrison-wallace-iii/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/hassan-haskins/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/hayden-rucci/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/hendon-hooker/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/hunter-henry/</loc><changefreq>weekly</changefreq></url>
@@ -281,6 +306,7 @@
   <url><loc>https://bennyspicks.us/players/israel-abanikanda/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/ito-smith/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/j-michael-sturdivant/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/jabari-small/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jacardia-wright/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jack-bech/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jack-doyle/</loc><changefreq>weekly</changefreq></url>
@@ -290,10 +316,12 @@
   <url><loc>https://bennyspicks.us/players/jackson-hawes/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jackson-meeks/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jacob-cowing/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/jacob-de-jesus/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jacob-saylors/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jacoby-brissett/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jacory-croskey-merritt/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jadarian-price/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/jaden-bradley/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jahan-dotson/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jahdae-walker/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jahmyr-gibbs/</loc><changefreq>weekly</changefreq></url>
@@ -319,7 +347,9 @@
   <url><loc>https://bennyspicks.us/players/jalen-tolbert/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jalin-hyatt/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jalon-daniels/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/jam-miller/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jamaal-pritchett/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/jamari-thrash/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jamarr-chase/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jameis-winston/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/james-conner/</loc><changefreq>weekly</changefreq></url>
@@ -333,6 +363,8 @@
   <url><loc>https://bennyspicks.us/players/jaret-patterson/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jarrett-stidham/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jaseem-reed/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/jashaun-corbin/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/jason-brownlee/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jatavion-sanders/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jauan-jennings/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/javonte-williams/</loc><changefreq>weekly</changefreq></url>
@@ -342,6 +374,7 @@
   <url><loc>https://bennyspicks.us/players/jayden-daniels/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jayden-higgins/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jayden-reed/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/jaydn-ott/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jaydon-blue/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jaylen-waddle/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jaylen-warren/</loc><changefreq>weekly</changefreq></url>
@@ -352,13 +385,18 @@
   <url><loc>https://bennyspicks.us/players/jeremiyah-love/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jeremy-mcnichols/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jeremy-ruckert/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/jermar-jefferson/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/jerome-ford/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jerry-jeudy/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/jeshaun-jones/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jimmy-horn/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jj-mccarthy/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jk-dobbins/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/joe-burrow/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/joe-fagnano/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/joe-flacco/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/joe-milton/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/joe-mixon/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/john-bates/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/john-fitzpatrick/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/john-metchie/</loc><changefreq>weekly</changefreq></url>
@@ -371,18 +409,21 @@
   <url><loc>https://bennyspicks.us/players/jonathon-brooks/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jonnu-smith/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jordan-addison/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/jordan-hudson/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jordan-james/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jordan-love/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jordan-mason/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jordan-scarlett/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jordan-watkins/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/jordan-whittington/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/jordyn-tyson/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/josh-allen/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/josh-cameron/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/josh-cuevas/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/josh-downs/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/josh-jacobs/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/josh-johnson/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/josh-kelly/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/josh-oliver/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/josh-reynolds/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/josh-whyle/</loc><changefreq>weekly</changefreq></url>
@@ -398,6 +439,8 @@
   <url><loc>https://bennyspicks.us/players/justin-fields/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/justin-herbert/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/justin-jefferson/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/justin-shorter/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/justin-watson/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/juwan-johnson/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/kaden-davis/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/kaden-wetjen/</loc><changefreq>weekly</changefreq></url>
@@ -440,8 +483,10 @@
   <url><loc>https://bennyspicks.us/players/kolbe-katsis/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/konata-mumpfield/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/kyle-allen/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/kyle-mccord/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/kyle-monangai/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/kyle-pitts/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/kyle-trask/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/kyle-williams/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/kylen-granson/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/kyler-murray/</loc><changefreq>weekly</changefreq></url>
@@ -472,12 +517,14 @@
   <url><loc>https://bennyspicks.us/players/malik-benson/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/malik-davis/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/malik-heath/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/malik-mcclain/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/malik-nabers/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/malik-turner/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/malik-washington/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/malik-willis/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/marcus-mariota/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/mark-andrews/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/mark-redman/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/marlin-klein/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/marquez-valdes-scantling/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/marquise-brown/</loc><changefreq>weekly</changefreq></url>
@@ -491,7 +538,9 @@
   <url><loc>https://bennyspicks.us/players/matthew-golden/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/matthew-stafford/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/max-brosmer/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/max-hurleman/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/max-klare/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/mecole-hardman/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/michael-bandy/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/michael-carter/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/michael-mayer/</loc><changefreq>weekly</changefreq></url>
@@ -515,6 +564,7 @@
   <url><loc>https://bennyspicks.us/players/nate-carter/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/nicholas-singleton/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/nick-chubb/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/nick-degennaro/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/nick-kallerup/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/nick-mullens/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/nick-muse/</loc><changefreq>weekly</changefreq></url>
@@ -559,6 +609,7 @@
   <url><loc>https://bennyspicks.us/players/rashod-bateman/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/ray-davis/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/reggie-gilliam/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/reggie-virgil/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/rhamondre-stevenson/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/ricky-pearsall/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/ricky-white/</loc><changefreq>weekly</changefreq></url>
@@ -567,6 +618,7 @@
   <url><loc>https://bennyspicks.us/players/riley-nowakowski/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/rj-harvey/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/robbie-ouzts/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/robert-henry-jr/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/robert-tonyan/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/roman-wilson/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/rome-odunze/</loc><changefreq>weekly</changefreq></url>
@@ -584,18 +636,23 @@
   <url><loc>https://bennyspicks.us/players/sam-laporta/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/sam-roush/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/samaje-perine/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/samori-toure/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/saquon-barkley/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/savion-williams/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/scotty-miller/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/sean-clifford/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/sean-mckeon/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/sean-tucker/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/seth-mcgowan/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/seydou-traore/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/shane-buechele/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/shedeur-sanders/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/shedrick-jackson/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/simi-fehoko/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/sincere-mccormick/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/sione-vaki/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/skylar-thompson/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/skyler-bell/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/skyy-moore/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/spencer-rattler/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/stefon-diggs/</loc><changefreq>weekly</changefreq></url>
@@ -617,8 +674,10 @@
   <url><loc>https://bennyspicks.us/players/teagan-quitoriano/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/ted-hurst/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/tee-higgins/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/tejhaun-palmer/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/temarrick-hemingway/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/terrance-ferguson/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/terrell-jennings/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/terry-mclaurin/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/tetairoa-mcmillan/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/tez-johnson/</loc><changefreq>weekly</changefreq></url>
@@ -700,5 +759,6 @@
   <url><loc>https://bennyspicks.us/players/zavier-scott/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/zavion-thomas/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/zay-flowers/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/zay-jones/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/zonovan-knight/</loc><changefreq>weekly</changefreq></url>
 </urlset>

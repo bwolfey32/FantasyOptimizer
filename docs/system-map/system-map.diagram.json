@@ -1,0 +1,832 @@
+{
+  "kind": "diagram",
+  "format": 1,
+  "name": "system-map",
+  "next_id": 60,
+  "items": [
+    {
+      "id": "g-browser",
+      "type": "group",
+      "label": "Visitor's browser — one visit",
+      "members": [
+        "b-store",
+        "b-sw",
+        "b-app"
+      ],
+      "style": {
+        "fill": "#f6faf7",
+        "stroke": "#075b37",
+        "text": "#075b37"
+      }
+    },
+    {
+      "id": "g-static",
+      "type": "group",
+      "label": "GitHub Pages",
+      "members": [
+        "b-files",
+        "b-pages"
+      ],
+      "style": {
+        "fill": "#f6faf7",
+        "stroke": "#075b37",
+        "text": "#075b37"
+      }
+    },
+    {
+      "id": "g-build",
+      "type": "group",
+      "label": "Build side: GitHub Actions + Netlify",
+      "members": [
+        "b-refresh",
+        "b-retrain",
+        "b-selftest",
+        "b-netlify"
+      ],
+      "style": {
+        "fill": "#f6faf7",
+        "stroke": "#075b37",
+        "text": "#075b37"
+      }
+    },
+    {
+      "id": "g-acct",
+      "type": "group",
+      "label": "Accounts and money",
+      "members": [
+        "b-supa",
+        "b-fn",
+        "b-stripe",
+        "b-disc"
+      ],
+      "style": {
+        "fill": "#fdf8ef",
+        "stroke": "#b45309",
+        "text": "#b45309"
+      }
+    },
+    {
+      "id": "g-data",
+      "type": "group",
+      "label": "Public sports data",
+      "members": [
+        "b-sleeper",
+        "b-espn",
+        "b-weather",
+        "b-nflverse"
+      ],
+      "style": {
+        "fill": "#f4f6f7",
+        "stroke": "#4a5850",
+        "text": "#4a5850"
+      }
+    },
+    {
+      "id": "g-ads",
+      "type": "group",
+      "label": "Tracking and Google",
+      "members": [
+        "b-posthog",
+        "b-adsense",
+        "b-fonts"
+      ],
+      "style": {
+        "fill": "#f4f6f7",
+        "stroke": "#4a5850",
+        "text": "#4a5850"
+      }
+    },
+    {
+      "id": "b-store",
+      "type": "box",
+      "label": "Browser storage bp:v1:* — teams, settings, lineups",
+      "x": 90,
+      "y": 330,
+      "w": 210,
+      "h": 84,
+      "group": "g-browser",
+      "pinned": true,
+      "style": {
+        "fill": "#e6f1ea",
+        "stroke": "#075b37",
+        "text": "#13201a"
+      }
+    },
+    {
+      "id": "b-sw",
+      "type": "box",
+      "label": "sw.js — app cache and last data",
+      "x": 330,
+      "y": 330,
+      "w": 180,
+      "h": 84,
+      "group": "g-browser",
+      "pinned": true,
+      "style": {
+        "fill": "#e6f1ea",
+        "stroke": "#075b37",
+        "text": "#13201a"
+      }
+    },
+    {
+      "id": "b-app",
+      "type": "box",
+      "label": "index.html — the whole app",
+      "x": 540,
+      "y": 330,
+      "w": 250,
+      "h": 84,
+      "group": "g-browser",
+      "pinned": true,
+      "style": {
+        "fill": "#e6f1ea",
+        "stroke": "#075b37",
+        "text": "#13201a"
+      }
+    },
+    {
+      "id": "b-files",
+      "type": "box",
+      "label": "The repo: snapshot.json, weekly/, players/, llms.txt",
+      "x": 560,
+      "y": 70,
+      "w": 250,
+      "h": 66,
+      "group": "g-static",
+      "pinned": true,
+      "style": {
+        "fill": "#e6f1ea",
+        "stroke": "#075b37",
+        "text": "#13201a"
+      }
+    },
+    {
+      "id": "b-pages",
+      "type": "box",
+      "label": "bennyspicks.us, served as files",
+      "x": 560,
+      "y": 166,
+      "w": 250,
+      "h": 60,
+      "group": "g-static",
+      "pinned": true,
+      "style": {
+        "fill": "#e6f1ea",
+        "stroke": "#075b37",
+        "text": "#13201a"
+      }
+    },
+    {
+      "id": "b-refresh",
+      "type": "box",
+      "label": "Refresh data, every 3 h",
+      "x": 90,
+      "y": 70,
+      "w": 185,
+      "h": 56,
+      "group": "g-build",
+      "pinned": true,
+      "style": {
+        "fill": "#e6f1ea",
+        "stroke": "#075b37",
+        "text": "#13201a"
+      }
+    },
+    {
+      "id": "b-retrain",
+      "type": "box",
+      "label": "Retrain model, Tuesday",
+      "x": 295,
+      "y": 70,
+      "w": 185,
+      "h": 56,
+      "group": "g-build",
+      "pinned": true,
+      "style": {
+        "fill": "#e6f1ea",
+        "stroke": "#075b37",
+        "text": "#13201a"
+      }
+    },
+    {
+      "id": "b-selftest",
+      "type": "box",
+      "label": "Self-test on every push",
+      "x": 90,
+      "y": 156,
+      "w": 185,
+      "h": 56,
+      "group": "g-build",
+      "pinned": true,
+      "style": {
+        "fill": "#e6f1ea",
+        "stroke": "#075b37",
+        "text": "#13201a"
+      }
+    },
+    {
+      "id": "b-netlify",
+      "type": "box",
+      "label": "Netlify: share cards",
+      "x": 295,
+      "y": 156,
+      "w": 185,
+      "h": 56,
+      "group": "g-build",
+      "pinned": true,
+      "style": {
+        "fill": "#e6f1ea",
+        "stroke": "#075b37",
+        "text": "#13201a"
+      }
+    },
+    {
+      "id": "b-supa",
+      "type": "box",
+      "label": "Supabase: teams, lineups, settings — own row only",
+      "x": 900,
+      "y": 70,
+      "w": 240,
+      "h": 76,
+      "group": "g-acct",
+      "pinned": true,
+      "style": {
+        "fill": "#fbeeda",
+        "stroke": "#b45309",
+        "text": "#13201a"
+      }
+    },
+    {
+      "id": "b-fn",
+      "type": "box",
+      "label": "Edge functions: checkout, portal, webhook",
+      "x": 900,
+      "y": 176,
+      "w": 240,
+      "h": 66,
+      "group": "g-acct",
+      "pinned": true,
+      "style": {
+        "fill": "#fbeeda",
+        "stroke": "#b45309",
+        "text": "#13201a"
+      }
+    },
+    {
+      "id": "b-stripe",
+      "type": "box",
+      "label": "Stripe — the card, never here",
+      "x": 900,
+      "y": 272,
+      "w": 240,
+      "h": 56,
+      "group": "g-acct",
+      "pinned": true,
+      "style": {
+        "fill": "#fbeeda",
+        "stroke": "#b45309",
+        "text": "#13201a"
+      }
+    },
+    {
+      "id": "b-disc",
+      "type": "box",
+      "label": "Public discussion, handles, votes",
+      "x": 900,
+      "y": 358,
+      "w": 240,
+      "h": 60,
+      "group": "g-acct",
+      "pinned": true,
+      "style": {
+        "fill": "#fbeeda",
+        "stroke": "#b45309",
+        "text": "#13201a"
+      }
+    },
+    {
+      "id": "b-sleeper",
+      "type": "box",
+      "label": "Sleeper",
+      "x": 90,
+      "y": 520,
+      "w": 160,
+      "h": 50,
+      "group": "g-data",
+      "pinned": true,
+      "style": {
+        "fill": "#eef1f3",
+        "stroke": "#4a5850",
+        "text": "#13201a"
+      }
+    },
+    {
+      "id": "b-espn",
+      "type": "box",
+      "label": "ESPN",
+      "x": 270,
+      "y": 520,
+      "w": 160,
+      "h": 50,
+      "group": "g-data",
+      "pinned": true,
+      "style": {
+        "fill": "#eef1f3",
+        "stroke": "#4a5850",
+        "text": "#13201a"
+      }
+    },
+    {
+      "id": "b-weather",
+      "type": "box",
+      "label": "Open-Meteo",
+      "x": 450,
+      "y": 520,
+      "w": 160,
+      "h": 50,
+      "group": "g-data",
+      "pinned": true,
+      "style": {
+        "fill": "#eef1f3",
+        "stroke": "#4a5850",
+        "text": "#13201a"
+      }
+    },
+    {
+      "id": "b-nflverse",
+      "type": "box",
+      "label": "nflverse history",
+      "x": 630,
+      "y": 520,
+      "w": 160,
+      "h": 50,
+      "group": "g-data",
+      "pinned": true,
+      "style": {
+        "fill": "#eef1f3",
+        "stroke": "#4a5850",
+        "text": "#13201a"
+      }
+    },
+    {
+      "id": "b-posthog",
+      "type": "box",
+      "label": "PostHog: analytics and failures",
+      "x": 900,
+      "y": 500,
+      "w": 240,
+      "h": 48,
+      "group": "g-ads",
+      "pinned": true,
+      "style": {
+        "fill": "#eef1f3",
+        "stroke": "#4a5850",
+        "text": "#13201a"
+      }
+    },
+    {
+      "id": "b-adsense",
+      "type": "box",
+      "label": "Google AdSense",
+      "x": 900,
+      "y": 562,
+      "w": 240,
+      "h": 48,
+      "group": "g-ads",
+      "pinned": true,
+      "style": {
+        "fill": "#eef1f3",
+        "stroke": "#4a5850",
+        "text": "#13201a"
+      }
+    },
+    {
+      "id": "b-fonts",
+      "type": "box",
+      "label": "Google Fonts",
+      "x": 900,
+      "y": 624,
+      "w": 240,
+      "h": 48,
+      "group": "g-ads",
+      "pinned": true,
+      "style": {
+        "fill": "#eef1f3",
+        "stroke": "#4a5850",
+        "text": "#13201a"
+      }
+    },
+    {
+      "id": "a-pages-app",
+      "type": "arrow",
+      "from": "b-pages",
+      "to": "b-app",
+      "label": "static files",
+      "style": {
+        "stroke": "#075b37",
+        "width": 1.4
+      }
+    },
+    {
+      "id": "a-store-app",
+      "type": "arrow",
+      "from": "b-store",
+      "to": "b-app",
+      "label": "no account: stays here",
+      "fromAnchor": {
+        "side": "right",
+        "at": 0.25
+      },
+      "toAnchor": {
+        "side": "left",
+        "at": 0.25
+      },
+      "labelOffset": [
+        0,
+        -10
+      ],
+      "style": {
+        "stroke": "#075b37",
+        "width": 1.4
+      }
+    },
+    {
+      "id": "a-sw-app",
+      "type": "arrow",
+      "from": "b-sw",
+      "to": "b-app",
+      "label": "offline copy",
+      "style": {
+        "stroke": "#075b37",
+        "width": 1.2
+      }
+    },
+    {
+      "id": "a-app-supa",
+      "type": "arrow",
+      "from": "b-app",
+      "to": "b-supa",
+      "label": "own rows only",
+      "fromAnchor": {
+        "side": "right",
+        "at": 0.05
+      },
+      "toAnchor": {
+        "side": "left",
+        "at": 0.5
+      },
+      "bends": [
+        {
+          "x": 845,
+          "y": 334.2
+        },
+        {
+          "x": 845,
+          "y": 108
+        }
+      ],
+      "style": {
+        "stroke": "#b45309",
+        "width": 1.6
+      },
+      "labelOffset": [
+        -30,
+        26
+      ]
+    },
+    {
+      "id": "a-app-fn",
+      "type": "arrow",
+      "from": "b-app",
+      "to": "b-fn",
+      "label": "buy Pro: email to Stripe",
+      "fromAnchor": {
+        "side": "right",
+        "at": 0.2
+      },
+      "toAnchor": {
+        "side": "right",
+        "at": 0.5
+      },
+      "bends": [
+        {
+          "x": 1215,
+          "y": 347
+        },
+        {
+          "x": 1215,
+          "y": 209
+        }
+      ],
+      "style": {
+        "stroke": "#b45309",
+        "width": 1.6
+      },
+      "labelOffset": [
+        60,
+        0
+      ]
+    },
+    {
+      "id": "a-fn-supa",
+      "type": "arrow",
+      "from": "b-fn",
+      "to": "b-supa",
+      "label": "only writer of Pro",
+      "style": {
+        "stroke": "#b45309",
+        "width": 1.6
+      }
+    },
+    {
+      "id": "a-fn-stripe",
+      "type": "arrow",
+      "from": "b-fn",
+      "to": "b-stripe",
+      "label": "verify signature",
+      "style": {
+        "stroke": "#b45309",
+        "width": 1.4
+      }
+    },
+    {
+      "id": "a-netlify-disc",
+      "type": "arrow",
+      "from": "b-netlify",
+      "to": "b-disc",
+      "label": "card: public read",
+      "fromAnchor": {
+        "side": "right",
+        "at": 0.0
+      },
+      "toAnchor": {
+        "side": "left",
+        "at": 0.5
+      },
+      "bends": [
+        {
+          "x": 860,
+          "y": 156
+        },
+        {
+          "x": 860,
+          "y": 388
+        }
+      ],
+      "labelOffset": [
+        0,
+        -12
+      ],
+      "style": {
+        "stroke": "#b45309",
+        "width": 1.4
+      }
+    },
+    {
+      "id": "a-app-sleeper",
+      "type": "arrow",
+      "from": "b-app",
+      "to": "b-sleeper",
+      "label": "projections, league",
+      "fromAnchor": {
+        "side": "bottom",
+        "at": 0.15
+      },
+      "toAnchor": {
+        "side": "top",
+        "at": 0.5
+      },
+      "labelOffset": [
+        -40,
+        30
+      ],
+      "style": {
+        "stroke": "#4a5850",
+        "width": 1.2
+      }
+    },
+    {
+      "id": "a-app-espn",
+      "type": "arrow",
+      "from": "b-app",
+      "to": "b-espn",
+      "label": "scores, lines",
+      "fromAnchor": {
+        "side": "bottom",
+        "at": 0.45
+      },
+      "toAnchor": {
+        "side": "top",
+        "at": 0.5
+      },
+      "labelOffset": [
+        -20,
+        30
+      ],
+      "style": {
+        "stroke": "#4a5850",
+        "width": 1.2
+      }
+    },
+    {
+      "id": "a-app-weather",
+      "type": "arrow",
+      "from": "b-app",
+      "to": "b-weather",
+      "label": "weather",
+      "fromAnchor": {
+        "side": "bottom",
+        "at": 0.75
+      },
+      "toAnchor": {
+        "side": "top",
+        "at": 0.5
+      },
+      "labelOffset": [
+        0,
+        30
+      ],
+      "style": {
+        "stroke": "#4a5850",
+        "width": 1.2
+      }
+    },
+    {
+      "id": "a-app-posthog",
+      "type": "arrow",
+      "from": "b-app",
+      "to": "b-posthog",
+      "label": "pageviews, random id, failures",
+      "fromAnchor": {
+        "side": "right",
+        "at": 0.6
+      },
+      "toAnchor": {
+        "side": "left",
+        "at": 0.5
+      },
+      "labelOffset": [
+        -30,
+        -14
+      ],
+      "style": {
+        "stroke": "#4a5850",
+        "width": 1.2,
+        "dash": "short"
+      }
+    },
+    {
+      "id": "a-app-adsense",
+      "type": "arrow",
+      "from": "b-app",
+      "to": "b-adsense",
+      "label": "ads, fonts from Google",
+      "fromAnchor": {
+        "side": "bottom",
+        "at": 0.95
+      },
+      "toAnchor": {
+        "side": "left",
+        "at": 0.5
+      },
+      "bends": [
+        {
+          "x": 777.5,
+          "y": 455
+        },
+        {
+          "x": 1240,
+          "y": 455
+        },
+        {
+          "x": 1240,
+          "y": 586
+        }
+      ],
+      "labelOffset": [
+        0,
+        14
+      ],
+      "style": {
+        "stroke": "#4a5850",
+        "width": 1.2,
+        "dash": "short"
+      }
+    },
+    {
+      "id": "a-refresh-files",
+      "type": "arrow",
+      "from": "b-refresh",
+      "to": "b-files",
+      "label": "commits data and pages",
+      "labelOffset": [
+        0,
+        -12
+      ],
+      "style": {
+        "stroke": "#4a5850",
+        "width": 1.2
+      }
+    },
+    {
+      "id": "a-retrain-files",
+      "type": "arrow",
+      "from": "b-retrain",
+      "to": "b-files",
+      "label": "the model",
+      "labelOffset": [
+        0,
+        18
+      ],
+      "style": {
+        "stroke": "#4a5850",
+        "width": 1.2
+      }
+    },
+    {
+      "id": "a-netlify-refresh",
+      "type": "arrow",
+      "from": "b-netlify",
+      "to": "b-refresh",
+      "label": "kick every 3 h",
+      "style": {
+        "stroke": "#4a5850",
+        "width": 1.2,
+        "dash": "short"
+      }
+    },
+    {
+      "id": "a-retrain-nflverse",
+      "type": "arrow",
+      "from": "b-retrain",
+      "to": "b-nflverse",
+      "label": "history for training",
+      "fromAnchor": {
+        "side": "right",
+        "at": 0.5
+      },
+      "toAnchor": {
+        "side": "top",
+        "at": 0.6
+      },
+      "bends": [
+        {
+          "x": 875,
+          "y": 98
+        },
+        {
+          "x": 875,
+          "y": 490
+        },
+        {
+          "x": 726,
+          "y": 490
+        }
+      ],
+      "labelOffset": [
+        70,
+        -10
+      ],
+      "style": {
+        "stroke": "#4a5850",
+        "width": 1.2
+      }
+    },
+    {
+      "id": "n-boundary",
+      "type": "note",
+      "x": 90,
+      "y": 640,
+      "label": "Nothing personal is committed. Every file Pages serves is public sports data. A signed-in person's own data lives only in Supabase, where each policy says auth.uid() = user_id.",
+      "style": {
+        "text": "#13201a",
+        "size": 13,
+        "wrap": 560
+      }
+    },
+    {
+      "id": "n-keys",
+      "type": "note",
+      "x": 90,
+      "y": 720,
+      "label": "No secret is committed. Public by design: the Supabase publishable key, the PostHog key, the AdSense id. Stripe keys and the Supabase secret key live only in their dashboards.",
+      "style": {
+        "text": "#13201a",
+        "size": 13,
+        "wrap": 560
+      }
+    },
+    {
+      "id": "n-comments",
+      "type": "note",
+      "x": 90,
+      "y": 800,
+      "label": "The discussion is public: anyone with the publishable key can read comments and handles, so text typed by a stranger is rendered in every visitor's browser.",
+      "style": {
+        "text": "#13201a",
+        "size": 13,
+        "wrap": 560
+      }
+    }
+  ]
+}
