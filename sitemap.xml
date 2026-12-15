@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://bennyspicks.us/</loc><changefreq>daily</changefreq></url>
-  <url><loc>https://bennyspicks.us/weekly/</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://bennyspicks.us/weekly/waiver-wire/</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://bennyspicks.us/weekly/rankings/</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://bennyspicks.us/weekly/defense-rankings/</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://bennyspicks.us/weekly/weather/</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://bennyspicks.us/weekly/</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://bennyspicks.us/weekly/waiver-wire/</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://bennyspicks.us/weekly/rankings/</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://bennyspicks.us/weekly/defense-rankings/</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://bennyspicks.us/weekly/weather/</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://bennyspicks.us/model.html</loc><changefreq>daily</changefreq></url>
   <url><loc>https://bennyspicks.us/docs/how-a-projection-is-built.md</loc><changefreq>monthly</changefreq></url>
   <url><loc>https://bennyspicks.us/docs/model-report.md</loc><changefreq>monthly</changefreq></url>
@@ -509,6 +509,7 @@
   <url><loc>https://bennyspicks.us/players/lucas-krull/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/lucky-jackson/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/luke-farrell/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://bennyspicks.us/players/luke-grimm/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/luke-mccaffrey/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/luke-musgrave/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://bennyspicks.us/players/luke-schoonmaker/</loc><changefreq>weekly</changefreq></url>
