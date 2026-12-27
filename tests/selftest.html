@@ -177,6 +177,68 @@ test('a later week counts an injured player in once he is back', () => {
   try { D.week = back; const r = ev('evalPlayer')(id); D.week = back - 1; const r2 = ev('evalPlayer')(id); return r.status !== 'out' && r2.status === 'out' || `wk ${back}: ${r.status}, wk ${back - 1}: ${r2.status}`; }
   finally { D.week = keep; ev('computeAll')(); }
 });
+/* The news-wording estimates (D.injEst, written by scripts/news.py): the frozen fixture carries none, so these set
+   one by hand and put the bundle back as it was. */
+test('a news estimate moves the expected return out, and his first reason cites the words it came from', () => {
+  setup(); const D = ev('D'), id = idOf('Baker Mayfield'), keep = D.injEst[id], auto = ev('autoReturnWeek')(id);
+  D.injEst[id] = { g: 6, l: 'out indefinitely', s: 'ESPN', d: '2026-09-20', w: '4', k: 'indef' };
+  try {
+    const moved = ev('autoReturnWeek')(id);
+    const why = ev('waiverWhy')({ f: id, d: null, H: 4, hz: 5, strength: 1.2, starts: [[5, 'QB'], [6, 'QB'], [7, 'QB'], [8, 'QB']] }, { list: [] }, [4, 5, 6, 7], 4);
+    return moved > auto && /from week \d+, his earliest expected return \("out indefinitely", ESPN, Sep 20\)[^:]*: check the news first/.test(why)
+      || `no estimate → week ${auto}, six games → week ${moved}, why: ${why}`;
+  } finally { if (keep === undefined) delete D.injEst[id]; else D.injEst[id] = keep; ev('computeAll')(); }
+});
+test('a report with no timeline is counted on by chance, and rusty in his first weeks back', () => {
+  setup(); const D = ev('D'), id = idOf('Baker Mayfield'), keep = D.injEst[id];
+  D.injEst[id] = { g: 4, l: 'out indefinitely', s: 'ESPN', d: '2026-09-20', w: '4', k: 'indef' };
+  try {
+    const back = ev('returnWeek')(id), weeks = [back, back + 1, back + 2, back + 3];
+    const rk = ev('returnRisk')(id), cite = ev('injCite')(id);
+    const indef = ev('weekVals')(id, weeks).map(v => +v.toFixed(2));
+    const share = weeks.map(w => +ev('backShare')(id, w).toFixed(4));
+    D.injEst[id] = { g: 4, l: 'out four weeks', s: 'ESPN', d: '2026-09-20', w: '4', k: 'weeks' };
+    const stated = ev('weekVals')(id, weeks).map(v => +v.toFixed(2));
+    const want = [0.3, 0.425, 0.5, 0.5];
+    const off = indef.findIndex((v, i) => Math.abs(v - stated[i] * want[i]) > 0.02);
+    ev('state').returnWeek[id] = { w: back, s: D.season };   // your own week is your call: no chance, no rust
+    const set = ev('weekVals')(id, weeks).map(v => +v.toFixed(2));
+    const setShare = ev('backShare')(id, back), setCite = /chance in/.test(ev('injCite')(id));
+    return rk && rk.p === 0.5 && share.every((s, i) => Math.abs(s - want[i]) < 1e-9)
+      && /1 chance in 2 that he plays again/.test(cite) && off < 0
+      && setShare === 1 && set.every((v, i) => Math.abs(v - stated[i]) < 0.02) && !setCite
+      || `chance ${rk && rk.p}, shares ${share}, cite ${cite}, weeks ${weeks} valued ${indef} vs ${stated}`
+      + `${off >= 0 ? ` (week ${weeks[off]} off)` : ''}, your own week ${setShare} and ${set}`;
+  } finally { if (keep === undefined) delete D.injEst[id]; else D.injEst[id] = keep; ev('computeAll')(); }
+});
+test('the news saying he won\'t play again ends the season, and the need card reads it with the cite', () => {
+  setup(); const D = ev('D'), id = idOf('Baker Mayfield'), keep = D.injEst[id];
+  D.injEst[id] = { g: null, l: 'out for the season', s: 'ESPN', d: '2026-09-20', w: '4', k: 'season' };
+  try {
+    const rw = ev('returnWeek')(id), html = ev('viewWaivers')();
+    return rw === 19 && /Earliest return from the news \("out for the season", ESPN, Sep 20\)/.test(html)
+      || `returnWeek ${rw}, need card says ${/Earliest return from the news[^<]*/.exec(html)?.[0] || 'no cite line'}`;
+  } finally { if (keep === undefined) delete D.injEst[id]; else D.injEst[id] = keep; ev('computeAll')(); }
+});
+test('a tag that has moved on sets the estimate aside, while wording about its length still counts', () => {
+  setup(); const D = ev('D'), id = idOf('Baker Mayfield'), keep = D.injEst[id], log = D.injLog[id];
+  D.injEst[id] = { g: 6, l: 'out indefinitely', s: 'ESPN', d: '2026-09-20', w: '4', k: 'indef' };
+  try {
+    const shortRw = ev('autoReturnWeek')(id);
+    D.injLog[id] = ['IR', 2026, 4, '2026-09-28'];   // the tag moved on: IR is a new injury, and the estimate no longer describes him
+    const irRw = ev('autoReturnWeek')(id);
+    D.injEst[id].k = 'weeks';                        // "six weeks" is about how long the injury lasts, and outlives a tag change
+    const weeksRw = ev('autoReturnWeek')(id);
+    return irRw < shortRw && weeksRw > irRw || `Out → week ${shortRw}, the log on IR → week ${irRw}, six weeks on IR → week ${weeksRw}`;
+  } finally { D.injLog[id] = log; if (keep === undefined) delete D.injEst[id]; else D.injEst[id] = keep; ev('computeAll')(); }
+});
+test('with no estimates in the bundle, the injury rules stand as they were', () => {
+  setup(); const D = ev('D');
+  if (Object.keys(D.injEst).length) return `the fixture carries ${Object.keys(D.injEst).length} estimates`;
+  const id = idOf('Baker Mayfield'), out = [...D.U.values()].find(u => /^out/i.test(u.inj || '') && D.M[u.id] && D.tg[u.team] && u.pos === 'RB');
+  const why = ev('waiverWhy')({ f: out.id, d: null, H: 4, hz: 5, strength: 1.2, starts: [[5, 'RB'], [6, 'RB'], [7, 'RB']] }, { list: [] }, [4, 5, 6, 7], 4);
+  return ev('injEstOf')(id) === null && /^Out now, counted from week \d+, his earliest expected return: check the news first/.test(why) || why;
+});
 
 /* ---------- Phase 2: actionable live lineup (the fixture was saved with some week-4 games under way) ---------- */
 const lockedOnRoster = () => ev('state').roster.filter(id => M(id)?.locked);

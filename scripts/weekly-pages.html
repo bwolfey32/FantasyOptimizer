@@ -32,6 +32,7 @@ function collect() {
   D.wCache = null; ev('syncScoring')(); ev('computeAll')();
   const M = D.M, TEAMS = ev('TEAMS'), name = id => D.U.get(id)?.name || id;
   const roleText = ev('roleText'), doubtText = ev('doubtText'), bumpOf = ev('bumpOf'), fillInFor = ev('fillInFor'), schedOpp = ev('schedOpp'), matchupMult = ev('matchupMult');
+  const injEstOf = ev('injEstOf'), injCite = ev('injCite');
   const rosBase = ev('rosBase'), siteOf = ev('siteOf'), wxText = ev('wxText'), wxRough = ev('wxRough'), covered = ev('covered'), wxIcons = ev('wxIcons'), wxLoad = ev('wxLoad');
   const opp = r => r.T && D.tg[r.T] ? { opp: D.tg[r.T].opp, home: !!D.tg[r.T].home } : { opp: null, home: null };
   const player = r => ({ id: r.id, name: r.pos === 'DEF' ? `${TEAMS[r.T]?.[1] || r.T} D/ST` : r.u.name, pos: r.pos, team: r.T || 'FA', ...opp(r),
@@ -48,7 +49,10 @@ function collect() {
   const own = id => D.own.has(id) ? r1(D.own.get(id)) : 0;
   const notes = id => {
     const r = M[id], u = D.U.get(id), out = [], bp = bumpOf(id), fi = !bp && fillInFor(id);
-    if (/^(out|doubtful|questionable)/i.test(u.inj || '')) out.push(`${u.inj.toLowerCase()} now: check the news first`);
+    if (/^(out|doubtful|questionable)/i.test(u.inj || '')) {
+      const cite = injEstOf(id) ? injCite(id) : '';   // where the expected return came from, when the news set it
+      out.push(`${u.inj.toLowerCase()} now${cite}: check the news first`);
+    }
     if (bp) out.push(`bigger role while ${bp.mate.name} is out (${bp.mate.inj}), expected back week ${bp.back}`);
     else if (fi) out.push(`filling in for ${fi.name} (${fi.inj})`);
     else if (r.role) { const t = roleText(r.role, true); out.push(t[0].toLowerCase() + t.slice(1)); }

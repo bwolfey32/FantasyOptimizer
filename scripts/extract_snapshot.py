@@ -70,6 +70,9 @@ for row in snap.get("proj", []):
     else:
         log[pid] = [status, snap["season"], snap["detWeek"], snap["createdAt"][:10]]
 snap["injLog"] = log
+# The snapshot's other injury key, "injEst" (what the news says about how long a player is out), is written by
+# scripts/news.py later in the same refresh run, which reads this file and carries both keys from one snapshot to the
+# next; nothing here has to keep it.
 
 # Frozen forecasts, for scripts/calibrate.py: forecasts/<season>-wNN.json keeps each player's forecast as it stood before
 # his game. A player's entry is written only while his game hasn't started, so the record never picks up news or scores

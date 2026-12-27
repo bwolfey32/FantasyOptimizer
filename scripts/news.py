@@ -18,6 +18,9 @@ changes backwards, and a run where most tags vanish at once is taken for a bad r
 news/feed.json: {"v": 1, "updated", "items": [...14 days, newest first, at most 400], "trend": {"add": [[id, count]],
   "drop": [...], "at"}}
 news/players/<sleeperId>.json: {"v": 1, "id", "items": [...his last 50, any age]}
+news/est.json: {"v": 1, "updated", "est": {sid: {"g", "l", "s", "d", "w", "k"}}} — how long the news says each player on
+  the injury report is out (inj_estimates), read from the feed and from his own file above, and folded onto
+  snapshot.json's "injEst" for the app's expected return week.
 An item: {"id", "t", "k", "ids", "names", "title", "sub", "src", "url", "note"}, and "tag" on articles. id is stable (an
 item is never written twice); k is injury | team | depth | trend | article; tag is injury | team | null; note is left
 null for a later "what it means" line.
@@ -268,6 +271,155 @@ def headline_pool(share, rel):
             if v[1] in SKILL and rel.get(sid, 0) >= REL and len(full_name(v[0]).split()) > 1 and count[full_name(v[0])] == 1}
 
 
+# How long an injured player is expected to be out, read from what the news says about him. The engine's own estimate
+# counts from the injury tag alone (one game for Out or Doubtful, four for IR: autoReturnWeek in index.html), which is
+# right for a week-to-week tag and wrong for a quarterback reported out indefinitely, who then looks like a top waiver
+# add the week after he's hurt. These rules only set a floor on the games he must miss, and the floor comes from words
+# that state a duration; nothing here guesses a timeline from a diagnosis.
+WEEK_NUM = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
+            "10": 10, "12": 12}
+SEASON_RX = r"\b(?:out|ruled out|side-?lined|done|gone|shut ?down|suspended|missing|miss(?:es)?|loses?|lost|finished)\b" \
+            r"[^,.]{0,18}?\b(?:for|rest of|until|through)\b[^,.]{0,18}?\bseason\b|" \
+            r"\b(?:miss(?:es)?|missing|out|done|gone|sidelined|side-lined)\s+(?:the |this |his |regular )?season\b|" \
+            r"\b(?:out|miss(?:es)?|missing|gone|done|sidelined)\b[^,.]{0,18}?\b(?:for|rest of|until)\s+20\d\d\b|" \
+            r"\b(?:for|to)\s+(?:the\s+)?remainder\s+of\s+(?:the|his|this|20\d\d)\s+season\b|" \
+            r"\bseason[- ]ending\b|" \
+            r"\b(?:his|the|'s)\s+(?:regular |this |the |20\d\d )?season\s+(?:is\s+)?(?:done|over|finished|through)\b|" \
+            r"\b(?:ending|ends|wraps|closes)\b[^,.]{0,16}?\b(?:his|the|this|regular|20\d\d)\b[^,.]{0,12}?\bseason\b|" \
+            r"\b(?:won'?t|will not)\b[^,.]{0,20}?\b(?:play|return|be back)\b[^,.]{0,14}?\b(?:again|this season)\b"
+NEGATED = re.compile(r"(?:\bnot\b|\bno\b|\bnever\b|n't)[^.]{0,26}$", re.I)
+# a season claim inside "he says he doesn't know if…" is a hope, and "possibly"/"could"/"may" is a chance, not a
+# report; "likely" and "expected" stay, because that is how a team's own verdict reaches a headline
+DOUBT = re.compile(r"(?:doesn'?t know|unsure|uncertain|unclear|not sure|hopes?|hopeful|wants? to|aim(?:s|ing)? to|"
+                   r"shoot(?:ing)? for|if he can|whether he|possibly|could|may|might|risk of|fear(?:s)?)\D{0,30}$", re.I)
+# strongest first: a season-ending report outranks a week count, which outranks "indefinitely", which outranks
+# "week to week" (which only ever restores the tag's own minimum)
+TIMELINE_RX = [
+    ("season", None, re.compile(SEASON_RX, re.I)),
+    ("weeks", 0, re.compile(r"\b(\d+|one|two|three|four|five|six|seven|eight|nine|10|12)[ -]week(?:s)?(?:[- ]long)?"
+                            r"(?: injury)?\b|(?:out|miss(?:ing)?|sit(?:ting)?|sideline[d]?|side-lined)\D{0,14}?"
+                            r"\b(\d+|one|two|three|four|five|six|seven|eight|nine|10|12)(?: (?:to|or|-) ?\d+)? weeks?\b", re.I)),
+    ("indef", 4, re.compile(r"out indefinitely|indefinitely|for the foreseeable future|"
+                            r"no (?:set |definitive |fixed |clear )?(?:return )?timeline|no (?:set |definitive |fixed )?"
+                            r"return date", re.I)),
+    ("wkwk", 1, re.compile(r"week[- ]to[- ]week|day[- ]to[- ]day|short term|not long|few (?:more )?days?"
+                           r"|(?:back|return|expected)\D{0,14}(?:this week|next week|week \d)", re.I)),
+]
+TIMELINE_RANK = {k: len(TIMELINE_RX) - i for i, (k, _, _) in enumerate(TIMELINE_RX)}
+CLAUSE_BREAK = re.compile(r"[;:]|\s—\s|\s–\s|\s\|\s|(?<=\S) - (?=\S)|(?<=[?!])(?=\s|$)|\n")
+WEEK_WORDS = {str(i): i for i in range(1, 13)} | WEEK_NUM
+
+
+def clauses(text):
+    """A headline cut into the parts that each say one thing, so a timeline is only read about the player named in the
+    same part: "Lions OT Sewell (knee) has 'chance' to return in 6 weeks; RB Gibbs (ankle) 'sore'" says nothing about
+    Gibbs' return."""
+    return [c.strip() for c in CLAUSE_BREAK.split(text or "") if c and c.strip()]
+
+
+def weeks_in(match):
+    """How many weeks a duration says: the first number in it, words or digits, capped at a season."""
+    for g in match.groups():
+        if g:
+            return min(WEEK_WORDS.get(g.lower().strip(), 0), 18)
+    return 0
+
+
+def timeline_signal(text, name, others):
+    """How long an absence this text says `name` faces, as {"kind", "games", "quote"}, or None. Headlines call a player
+    by his last name, so that's the anchor; what has to hold is that the words sit in the same clause as him and that no
+    one else is named in it, which is what keeps "Lions OT Sewell (knee) has 'chance' to return in 6 weeks; RB Gibbs
+    (ankle) 'sore'" from giving Gibbs a timeline. A clause that denies it ("not out for the season"), wonders about it
+    ("will he return this season?") or only hopes ("unsure if he'll be back") says nothing. And "Brown's season over"
+    belongs to Brown alone, even in a clause that mentions someone else."""
+    best = None
+    text = (text or "").replace("’", "'")
+    last = (full_name(name).split() or [""])[-1].lower()
+    parts = [c for c in clauses(text) if named(c, name) and not any(named(c, o, last=False) for o in others)]
+    for clause in parts:
+        for kind, games, rx in TIMELINE_RX:
+            m = rx.search(clause)
+            if not m:
+                continue
+            before, after = clause[:m.start()], clause[m.end():m.end() + 30]
+            if NEGATED.search(before) or clause.rstrip().endswith("?"):
+                continue
+            if kind == "season" and m.group(0).startswith("'") and not re.search(rf"\b{re.escape(last)}$", before, re.I):
+                continue        # the possessive is someone else's season
+            if kind == "season" and (DOUBT.search(before) or re.search(r"\bwon|will\b", m.group(0), re.I)
+                                     and not re.search(r"\b(20\d\d|this|the|his)\s+season\b", after, re.I)):
+                continue
+            g = None if kind == "season" else (weeks_in(m) if kind == "weeks" else games)
+            if kind != "season" and not g:      # a season report says "no games left", the rest need a number
+                continue
+            # quoted back to the reader, so a possessive headline says it plainly: "Brown's season over" -> "season over"
+            sig = (TIMELINE_RANK[kind], kind, g, re.sub(r"^'s\s+", "", m.group(0).strip().lower()))
+            if best is None or sig[:2] > best[:2]:
+                best = sig
+    if not best:
+        return None
+    return {"kind": best[1], "games": best[2], "quote": best[3]}
+
+
+def inj_estimates(items, rows, names, carried, now, days=FEED_DAYS, history=None):
+    """What the news says about how long each listed player is out, as {sid: {"g", "l", "s", "d", "w", "k"}}: the games
+    he must miss at least (his own team's games, a bye not counted, from the week he was first listed, which is
+    index.html's job to walk), the words it read, the source, that item's date, the week he was first listed and which
+    kind of wording it was. Only players on the report get one, and a healthy player loses his. The newest wording wins
+    and, on one date, the stronger claim does (and of two claims that agree, the plainer wording), so a later "week to
+    week" relaxes an older "out indefinitely" and not the other way round -- though a "week to week" only counts while
+    it is still in the feed, being the one kind of line that goes stale. The feed only holds FEED_DAYS and the
+    injuries that need an estimate are exactly the ones that outlast it, so each player's own file (`history`:
+    {sid: items}, what news/players/<sid>.json keeps) is read too, back to the wider of that window and a week before
+    the day he went on the report (`carried[sid]["since"]`) -- a team's report is usually filed the day before the tag
+    moves, and that floor is what keeps a past injury's "out for the season" off a new one. An estimate from an earlier
+    run (`carried`: {sid: {"w", "since", "est"}}, where `w` is the week he was first listed, both kept across runs by
+    scripts/extract_snapshot.py) is kept when nothing says otherwise, so an estimate does not quietly reset when its
+    last headline rotates out of the feed."""
+    out = {}
+    feed_cut = iso(now - timedelta(days=days))
+    for row in rows or []:
+        sid, status = row[0], row[4]
+        if not status or not re.match(r"(out|doubtful|ir|pup|sus|na|questionable)", status, re.I):
+            continue
+        name = names.get(sid) or row[1]
+        others = [n for k, n in names.items() if k != sid and n]
+        seen = carried.get(sid) or {}
+        since = seen.get("since")
+        # a team's report is usually filed the day before the tag moves, so his own wording counts from a week before it
+        back = feed_cut
+        if since:
+            try:
+                back = iso(datetime.strptime(since, "%Y-%m-%d") - timedelta(days=7))
+            except ValueError:
+                pass
+        cut = min(back, feed_cut)
+        found = None
+        pool, own = {}, (history or {}).get(sid) or []
+        for it in list(items) + list(own):
+            if it.get("t", "") < cut or it.get("id") in pool or sid not in it.get("ids", []):
+                continue
+            pool[it.get("id")] = it
+        for it in pool.values():
+            sig = timeline_signal(it.get("title", ""), name, others)
+            if sig and sig["kind"] == "wkwk" and it.get("t", "") < feed_cut:
+                sig = None        # "week to week" is perishable: only news still in the feed relaxes a tag to one game
+            if not sig:
+                continue
+            rank = (it["t"], TIMELINE_RANK[sig["kind"]], -len(sig["quote"]))
+            if not found or rank > (found["t"], TIMELINE_RANK[found["kind"]], -len(found["quote"])):
+                found = dict(sig, t=it["t"], src=it.get("src") or "news")
+        if not found:
+            if seen.get("est"):
+                out[sid] = seen["est"]
+            continue
+        g = found["games"]
+        out[sid] = {"g": None if found["kind"] == "season" else max(1, min(int(g), 18)),
+                    "l": found["quote"], "s": found["src"], "d": found["t"][:10],
+                    "w": seen.get("w"), "k": found["kind"]}
+    return out
+
+
 def merge(old, new, now, days=FEED_DAYS, cap=FEED_MAX):
     """The feed: new items added once (by id), the last `days`, newest first, at most `cap`."""
     have = {i["id"] for i in old}
@@ -410,6 +562,29 @@ def main():
             i["tag"] = headline_tag(i.get("title"))
     items = merge(old, new, now)
     changed = write(os.path.join(a.out, "feed.json"), {"v": 1, "updated": iso(now), "items": items, "trend": trend or {"add": [], "drop": [], "at": None}})
+
+    # How long the news says each listed player is out, folded onto snapshot.json for the app's expected return
+    # (injEst → injEstOf/returnWeek in index.html). The feed only holds 14 days, so the day and week he was first
+    # listed are carried over from the snapshot this run just read, his own news file is read alongside the feed,
+    # and an estimate with no matching headline left is carried over too.
+    prev_est = (snap.get("injEst") or {}) if snap.get("season") == snap.get("detSeason") else {}
+    prev_log = (snap.get("injLog") or {}) if snap.get("season") == snap.get("detSeason") else {}
+    carried = {}
+    for sid, seen in prev_log.items():     # only players still on the report
+        e = prev_est.get(sid)
+        carried[sid] = {"w": (e or {}).get("w") or seen[2],
+                        "since": (e or {}).get("d") or (seen[3] if len(seen) > 3 else None), "est": e}
+    listed = [r[0] for r in snap["proj"] if r[4] and re.match(r"(out|doubtful|ir|pup|sus|na|questionable)", r[4], re.I)]
+    hist = {}
+    for sid in listed:
+        own = (read(os.path.join(a.out, "players", f"{sid}.json"), {}) or {}).get("items") or []
+        if own:
+            hist[sid] = own
+    est = inj_estimates(items, snap["proj"], names, carried, now, history=hist)
+    if write(os.path.join(a.out, "est.json"), {"v": 1, "updated": iso(now), "est": est}) and snap.get("injLog") is not None:
+        snap["injEst"] = est
+        with open(a.snapshot, "w", encoding="utf-8") as f:
+            json.dump(snap, f, ensure_ascii=False, separators=(",", ":"))
 
     by_player = {}
     for i in new:

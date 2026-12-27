@@ -178,3 +178,114 @@ def test_status_back_and_forth_in_a_day():
     ids = [N.injury_events(st, [row("1", "A", inj=s)], rel, NOW + timedelta(minutes=m))[0]["id"]
            for s, m in (("Questionable", 10), ("Out", 20), ("Questionable", 30))]
     assert len(set(ids)) == 3 and len(N.fresh([{"id": x} for x in ids], [])) == 3
+
+
+# ---------- what the news says about how long an absence runs (inj_estimates) ----------
+
+def sig(headline, who, others=()):
+    return N.timeline_signal(headline, who, list(others))
+
+
+def est(items, rows, names=None, carried=None, history=None):
+    return N.inj_estimates(items, rows, names or {"1": "Star Back", "2": "Bench Back"}, carried or {}, NOW,
+                           history=history)
+
+
+def it(iid, t, ids, title):
+    return {"id": iid, "t": t, "k": "article", "ids": ids, "names": [], "title": title, "sub": None,
+            "src": "ESPN", "url": "https://www.espn.com/nfl/story/_/id/" + iid, "note": None, "tag": "injury"}
+
+
+def test_wording_sets_the_games_he_must_miss():
+    s = sig("Sources: Saints QB Tyler Shough out indefinitely due to separated shoulder", "Tyler Shough")
+    assert s == {"kind": "indef", "games": 4, "quote": "out indefinitely"}
+    assert sig("Report: Tyler Shough out six weeks with shoulder injury", "Tyler Shough")["games"] == 6
+    assert sig("Report: Tyler Shough out 4 to 6 weeks with shoulder injury", "Tyler Shough")["games"] == 4
+    assert sig("Falcons put QB Michael Penix (shoulder) on IR, ending his season", "Michael Penix Jr.")["kind"] == "season"
+    assert sig("Seahawks RB Price to miss the rest of the season after tearing his ACL", "Jadarian Price")["kind"] == "season"
+    assert sig("Tyreek Hill suspended by NFL for remainder of 2026 season", "Tyreek Hill")["kind"] == "season"
+    # how the same verdict reaches a headline
+    assert sig("Source: Packers TE Tucker Kraft has torn MCL, likely out rest of season", "Tucker Kraft")["kind"] == "season"
+    assert sig("Jalen Hurts expected to miss season after blood clots in QB's lungs", "Jalen Hurts")["kind"] == "season"
+    assert sig("Cowboys TE Jake Ferguson has season-ending surgery", "Jake Ferguson")["kind"] == "season"
+    assert sig("Sources: Eagles QB Joe Milton's season over due to high ankle sprain", "Joe Milton")["kind"] == "season"
+    assert sig("Sources: Seahawks QB Drew Lock to have elbow surgery, out for rest of 2026", "Drew Lock")["kind"] == "season"
+    assert sig("Brown's regular season over as Patriots use last IR-return move", "A.J. Brown") == \
+        {"kind": "season", "games": None, "quote": "regular season over"}   # quoted back without the apostrophe
+    assert sig("Saints QB Tyler Shough out week to week, says Moore", "Tyler Shough") == {"kind": "wkwk", "games": 1, "quote": "week to week"}
+    # the tag alone, a diagnosis, or an IR move, say nothing about a duration of their own
+    for h in ("Tyler Shough listed Out", "Saints don't plan to put Tyler Shough on IR due to shoulder injury",
+              "Source: Patriots to activate WR Romeo Doubs (scapula) from IR", "Tyler Shough underwent shoulder surgery"):
+        assert sig(h, "Tyler Shough") is None, h
+
+
+def test_a_timeline_is_read_only_about_the_man_named_with_it():
+    h = "Lions OT Sewell (knee) has 'chance' to return in 6 weeks; RB Gibbs (ankle) 'sore'"
+    assert sig(h, "Jahmyr Gibbs", ["Penei Sewell"]) is None      # the 6 weeks were Sewell's
+    assert sig("Lions Penei Sewell (knee) out six weeks", "Penei Sewell", ["Jahmyr Gibbs"])["games"] == 6
+    p = "Brown's regular season over as Patriots use last IR-return move on Henderson"
+    assert sig(p, "TreVeyon Henderson", ["A.J. Brown"]) is None  # the season that ended was Brown's
+    assert sig(p, "A.J. Brown", ["TreVeyon Henderson"])["kind"] == "season"
+
+
+def test_a_question_or_a_hope_is_not_a_timeline():
+    for h in ("Will Tyler Shough return this season?", "Tyler Shough not going on IR, but he's unsure if he'll return in 2026",
+              "Shough says he doesn't know if he'll be able to return this year", "Report: Tyler Shough is not out for the season",
+              "Could Tyler Shough miss three weeks?", "Falcons put QB Tyler Shough on IR, possibly ending his season",
+              "Sources: Patriots fear Tyler Shough has broken ankle, could miss rest of season",
+              "Tyler Shough may miss the season, but there is hope he returns"):
+        assert sig(h, "Tyler Shough") is None, h
+
+
+def test_only_players_on_the_report_get_an_estimate():
+    rows = [["1", "Star Back", "RB", "ATL", "Out", 0, "TB", 0], ["2", "Bench Back", "RB", "CAR", None, 8, "NO", 0]]
+    items = [it("a", "2026-10-06T00:00:00Z", ["1"], "Report: Star Back out six weeks with a sprained ankle")]
+    out = est(items, rows)
+    assert list(out) == ["1"]
+    assert out["1"] == {"g": 6, "l": "out six weeks", "s": "ESPN", "d": "2026-10-06", "w": None, "k": "weeks"}
+    assert est([], rows) == {}                                   # no news, no estimate: the tag's own minimum stands
+    # a season report wins over an older week count on the same day, and the newest item wins over an older one
+    both = [it("a", "2026-10-05T00:00:00Z", ["1"], "Report: Star Back out six weeks"),
+            it("b", "2026-10-05T00:00:00Z", ["1"], "Report: Star Back out for the season")]
+    assert est(both, rows)["1"]["g"] is None
+    relax = [it("a", "2026-10-04T00:00:00Z", ["1"], "Report: Star Back out indefinitely"),
+             it("b", "2026-10-06T00:00:00Z", ["1"], "Star Back is week to week, says coach")]
+    assert est(relax, rows)["1"] == {"g": 1, "l": "week to week", "s": "ESPN", "d": "2026-10-06", "w": None, "k": "wkwk"}
+    # an item older than the feed is not read
+    old = [it("a", "2026-09-01T00:00:00Z", ["1"], "Report: Star Back out for the season")]
+    assert est(old, rows) == {}
+
+
+def test_an_estimate_survives_its_headline_leaving_the_feed():
+    rows = [["1", "Star Back", "RB", "ATL", "Out", 0, "TB", 0]]
+    carried = {"1": {"w": 5, "est": {"g": 6, "l": "out six weeks", "s": "ESPN", "d": "2026-09-20", "w": 5, "k": "weeks"}}}
+    assert est([], rows, carried=carried)["1"] == carried["1"]["est"]
+    out = est([], rows, carried=carried)
+    assert out["1"]["w"] == 5                                    # the week he was first listed is kept with it
+    assert est([], [], carried=carried) == {}                    # off the report again: his estimate goes
+    # new wording replaces what was carried
+    new = [it("a", "2026-10-06T00:00:00Z", ["1"], "Star Back out week to week")]
+    assert est(new, rows, carried=carried)["1"]["k"] == "wkwk"
+
+
+def test_his_own_file_says_it_after_the_feed_forgets():
+    rows = [["1", "Star Back", "RB", "ATL", "Out", 0, "TB", 0]]
+    carried = {"1": {"w": 9, "since": "2026-09-25", "est": None}}      # on the report since week 9
+    own = [it("a", "2026-09-24T00:00:00Z", ["1"], "Sources: Star Back out indefinitely with a separated shoulder")]
+    assert est([], rows, carried=carried, history={"1": own})["1"] == {
+        "g": 4, "l": "out indefinitely", "s": "ESPN", "d": "2026-09-24", "w": 9, "k": "indef"}
+    # wording from before the day he went down is not about this injury
+    early = [it("b", "2026-09-10T00:00:00Z", ["1"], "Report: Star Back out for the season")]
+    assert est([], rows, carried=carried, history={"1": early}) == {}
+    # the newest of his own items wins, so a later "week to week" relaxes the older report
+    later = own + [it("c", "2026-10-01T00:00:00Z", ["1"], "Star Back is week to week, coach says")]
+    assert est([], rows, carried=carried, history={"1": later})["1"]["k"] == "wkwk"
+    # an item in his file that another player is really about lends nothing
+    other = [it("d", "2026-09-24T00:00:00Z", ["1"], "Rapoport: Bench Back out for the season; Star Back practiced")]
+    assert est([], rows, carried=carried, history={"1": other}) == {}
+    # but "week to week" is perishable: once it is out of the feed it no longer relaxes a tag
+    ir = [["1", "Star Back", "RB", "ATL", "IR", 0, "TB", 0]]
+    stale = [it("e", "2026-09-20T00:00:00Z", ["1"], "Star Back is week to week, coach says")]
+    assert est([], ir, carried=carried, history={"1": stale}) == {}
+    fresh = [it("f", "2026-10-05T00:00:00Z", ["1"], "Star Back is week to week, coach says")]
+    assert est([], ir, carried=carried, history={"1": fresh})["1"]["g"] == 1

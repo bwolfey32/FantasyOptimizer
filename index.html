@@ -915,7 +915,9 @@ td.dcrow { text-align: left; white-space: normal; background: var(--surface-2); 
 .stash { display: grid; grid-template-columns: minmax(0, 1.6fr) auto minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; padding: 10px 14px; }
 .stash .sinfo { display: flex; flex-direction: column; min-width: 0; }
 .stash .sctl { display: flex; align-items: center; gap: 6px; }
-@media (max-width: 780px) { .stash { grid-template-columns: minmax(0, 1fr) auto; } .stash .sinfo { grid-column: 1 / -1; } }
+@media (max-width: 780px) { .stash { grid-template-columns: minmax(0, 1fr) auto; } .stash .sinfo { grid-column: 1 / -1; }
+  /* the expected-back dropdown is the one control on this row a thumb has to read, so it gets the row's width */
+  .stash .sctl { grid-column: 1 / -1; } .stash .sctl .sel { flex: 1; min-width: 0; } }
 .move .mwhy .btn { margin-left: 6px; }
 .wks { display: flex; flex-wrap: wrap; gap: 3px; flex-basis: 100%; }
 .wk { font-size: 11px; font-variant-numeric: tabular-nums; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--line); white-space: nowrap; }
@@ -2149,6 +2151,7 @@ function ingest(inp) {
   }
   D.prevPPG = Object.fromEntries(Object.entries(inp.prevPPG || {}).map(([id, [ppg, gp, rpg, T]]) => [id, [+fmtPts(ppg, rpg, D.U.get(id)?.pos).toFixed(1), gp, T || null]]));
   D.idp = inp.idp && inp.idp.now?.length ? inp.idp : null;
+  D.injEst = inp.injEst || {};   // expected-return estimates read from the news wording (scripts/news.py); older bundles have none
   updateInjLog(inp);
   D.wCache = null; D.usage = null;
   computeAll();
@@ -3319,18 +3322,42 @@ function schemeBlock(r) {
    A move's equity is how much the best possible lineup gains, week by week, if the free agent replaces the dropped player. */
 const isLongInj = inj => /^(ir|pup|sus|na)/i.test(inj || '');
 /* Injured players: 'long' (IR, PUP, suspended, NFI) or 'short' (Out, Doubtful). They score 0 until their expected
-   return week (default: next week for short, four weeks out for long, editable in Waivers), then at their healthy level. */
+   return week, then at their healthy level. */
 const injKind = inj => isLongInj(inj) ? 'long' : /^(out|doubtful)/i.test(inj || '') ? 'short' : null;
-/* Expected return counts from the week he was first listed (D.injLog), never from the week being viewed: the NFL minimum
-   of one game for Out or Doubtful and four for IR, PUP or a suspension, counting his team's games so a bye doesn't count.
-   Still listed after that, he's back next week at the earliest. It's an estimate of the earliest return; set it in Waivers
-   when the team says more (e.g. "three weeks minimum"). */
+/* Expected return, in order: your own week from the Waivers dropdown (rwOverride), then what his news says -- the
+   estimate scripts/news.py reads from the team's wording (D.injEst) -- then the tag's own minimum, one game for Out
+   or Doubtful and four for IR, PUP or a suspension. The minimum counts from the week he was first listed (D.injLog),
+   never from the week being viewed, counting his team's games so a bye doesn't count. Still listed after that, he's
+   back next week at the earliest. It's an estimate of the earliest return; set it in Waivers when the news says more. */
 const INJ_GAMES = { short: 1, long: 4 };
+/* One news-wording estimate: {g} the games he must miss at least -- null when he won't play again this season --
+   {l} the words it came from, {s} its source, {d} that item's date, {w} the week he was first listed out, {k} the
+   kind of wording. Kept only while it still describes him: he must be injured now, and a log entry of the other
+   injury kind means the tag has moved on (Out to IR), which is a new injury the way updateInjLog treats it -- except
+   when the wording is about how long the injury lasts ("six weeks", "week to week"), which outlives a tag change. */
+function injEstOf(id) {
+  const u = D.U.get(id), e = D.injEst?.[id];
+  if (!u || !injKind(u.inj) || !e || typeof e !== 'object') return null;
+  const kind = injKind(D.injLog?.[id]?.[0]);
+  return kind && kind !== injKind(u.inj) && e.k !== 'weeks' && e.k !== 'wkwk' ? null : e;
+}
+/* Games to count him out for: what the news says when it says, else the tag's minimum. */
+const injGamesOf = (id, kind) => { const g = injEstOf(id)?.g; return typeof g === 'number' ? g : INJ_GAMES[kind]; };
+/* The estimate as a short cite for rows and dropdowns: the words it came from, their source and date, and, when the news
+   gave no timeline, how much of his future is counted on. '' without an estimate. */
+const injCite = id => {
+  const e = injEstOf(id); if (!e) return '';
+  const when = e.d ? ', ' + new Date(e.d).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '';
+  const rk = returnRisk(id);
+  return ` ("${e.l}", ${e.s}${when})` + (rk ? `, counted at about 1 chance in ${Math.round(1 / rk.p)} that he plays again` : '');
+};
 function autoReturnWeek(id) {
   const u = D.U.get(id), k = injKind(u?.inj); if (!k) return D.week;
+  const e = injEstOf(id);
+  if (e && e.g == null) return 19;   // the news says he won't play again this season
   const cur = D.season === D.detSeason, now = cur ? D.detWeek : D.week, first = (cur && D.injLog?.[id]?.[2]) || now;
-  let w = first, games = 0;
-  while (games < INJ_GAMES[k] && w <= 18) { if (!u.team || !schedOpp(u.team, w).bye) games++; w++; }
+  let w = first, games = 0, need = injGamesOf(id, k);
+  while (games < need && w <= 18) { if (!u.team || !schedOpp(u.team, w).bye) games++; w++; }
   return Math.min(19, Math.max(w, now + 1));
 }
 /* Your own expected-back week, kept per season ({w, s}); a bare number is from before seasons were kept. */
@@ -3341,6 +3368,25 @@ function rwOverride(id) {
 function returnWeek(id) {
   if (!injKind(D.U.get(id)?.inj)) return D.week;
   return rwOverride(id) ?? autoReturnWeek(id);
+}
+/* A report that gives no timeline ("out indefinitely") sets a floor on the games he misses; it is not a date. He may
+   come back for the fantasy playoffs, or not at all, and he won't be his old self in his first week out. So for that
+   wording alone, his weeks after the earliest expected return are counted at a chance that he plays at all -- it falls
+   the longer he has already been off the field -- and his first two weeks back at RUST of his healthy level. A report
+   that names a number of weeks, or says week to week, gives a timeline: those weeks stay whole. */
+const RUST = [0.6, 0.85], RET_BASE = 0.5, RET_DROP = 0.05, RET_MIN = 0.2;
+function returnRisk(id) {
+  const e = injEstOf(id); if (!e || e.k !== 'indef') return null;
+  if (rwOverride(id) != null) return null;   // you set the week yourself: it's your call, not the model's gamble
+  const games = typeof e.g === 'number' ? e.g : INJ_GAMES.long;
+  return { games, p: clamp(RET_BASE - RET_DROP * Math.max(0, games - 4), RET_MIN, RET_BASE), rust: RUST };
+}
+/* One week past his earliest expected return, as a share of a healthy week of his (see returnRisk): the chance he
+   plays, times how far along he is back to form. 1 for every other player. */
+function backShare(id, w) {
+  const rk = returnRisk(id); if (!rk) return 1;
+  const at = w - returnWeek(id);
+  return (at >= rk.rust.length ? 1 : rk.rust[Math.max(0, at)]) * rk.p;
 }
 /* Injury log: for each injured player, the week he was first listed with his current kind of injury, so a return estimate
    doesn't move with the week you view. The saved copy carries the log the data refresh keeps (scripts/extract_snapshot.py);
@@ -3517,8 +3563,11 @@ function weekVals(id, weeks) {
     const s = schedOpp(u.team, w); if (s.bye || !u.team) return 0;
     const b = bump && w >= bump.back ? bump.own : base, k = w - D.week + 1;
     // the trained model's value for that week (2-4 weeks ahead), unless a borrowed role or an override sets it
-    if (ml && TRAINED.far && !bump && k >= 2 && k <= 4 && ml[2 * k - 1] != null) return Math.max(0, fmtPts(ml[2 * k - 1], ml[2 * k], u.pos)) * (fill && i >= 2 ? 0.5 : 1);
-    return Math.max(0, b * matchupMult(u.pos, s.opp, w, u.team) * (fill && !bump && i >= 2 ? 0.5 : 1));
+    const v = ml && TRAINED.far && !bump && k >= 2 && k <= 4 && ml[2 * k - 1] != null
+      ? Math.max(0, fmtPts(ml[2 * k - 1], ml[2 * k], u.pos)) * (fill && i >= 2 ? 0.5 : 1)
+      : Math.max(0, b * matchupMult(u.pos, s.opp, w, u.team) * (fill && !bump && i >= 2 ? 0.5 : 1));
+    // a player whose news gave no timeline is counted on by chance, and rusty when he gets back (backShare)
+    return back != null && w >= back ? v * backShare(id, w) : v;
   });
 }
 /* R (optional): replacement level by position for this week, what you'd stream from free agents. A slot your roster
@@ -3843,7 +3892,11 @@ function waiverWhy(m, needs, weeks, H) {
   }
   // an injury designation on the pickup comes first: the gain assumes he plays from his expected return
   const fr = D.M[m.f], pc = fr?.mix && weeks[0] === D.week ? ` (counted at his ${Math.round(fr.pPlay * 100)}% chance to play)` : '';
-  if (/^(out|doubtful)/i.test(fu.inj || '')) { const rw = returnWeek(m.f); why.unshift(`${fu.inj.toLowerCase()} now${pc}${rw > weeks[0] ? `, counted ${pc ? 'in full ' : ''}from week ${rw}, his earliest expected return` : ''}: check the news first`); }
+  if (/^(out|doubtful)/i.test(fu.inj || '')) {
+    const rw = returnWeek(m.f), cite = injCite(m.f);
+    // with a news estimate, his first line carries where the expected return came from, so the week is never a black box
+    why.unshift(`${fu.inj.toLowerCase()} now${pc}${rw > weeks[0] ? `, counted ${pc ? 'in full ' : ''}from week ${rw}, his earliest expected return${cite}` : ''}: check the news first`);
+  }
   else if (/^questionable/i.test(fu.inj || '')) why.unshift(`questionable this week${pc}: check the news first`);
   return why.join('; ').replace(/^./, c => c.toUpperCase());
 }
@@ -4056,7 +4109,7 @@ function waiversBody() {
     return `<div class="small"><strong>No free agent beats your ${P}s</strong>${top ? ` (best: ${plink(top, esc(D.U.get(top).name))}, ${f1(R.VS[top][0])} pts a week${st.length ? ` vs your ${f1(mine)}` : ''})` : ''}. ${fix}</div>`;
   };
   const needCards = needs.list.map(n => `<div class="need"><div class="row-head"><h3>${n.P === 'DEF' ? 'D/ST' : n.P}</h3><span class="pill ${levelCls[n.level]}">${n.level}</span></div>
-    ${n.rows.length ? n.rows.map(r => `<div class="small ${r.starter ? '' : 'muted'}">${plink(r.id, esc(D.U.get(r.id).name))} <span class="muted">${r.away ? (returnWeek(r.id) > 18 ? 'out for season' : 'out until wk ' + returnWeek(r.id)) : (n.P === 'DEF' ? 'DST' : n.P) + (r.rank || '?')}</span></div>`).join('') : '<div class="small muted">Nobody at this position</div>'}
+    ${n.rows.length ? n.rows.map(r => `<div class="small ${r.starter ? '' : 'muted'}">${plink(r.id, esc(D.U.get(r.id).name))} <span class="muted">${r.away ? (returnWeek(r.id) > 18 ? 'out for season' : 'out until wk ' + returnWeek(r.id)) + injCite(r.id) : (n.P === 'DEF' ? 'DST' : n.P) + (r.rank || '?')}</span></div>`).join('') : '<div class="small muted">Nobody at this position</div>'}
     ${noFix(n)}
     <div class="small muted">${n.sched ? `Schedule: <strong class="${n.sched === 'Easy' ? 'trend-up' : n.sched === 'Hard' ? 'trend-down' : ''}">${n.sched}</strong>` : ''}${n.byes.length ? ` · Bye: ${esc(n.byes.join(', '))}` : ''}</div></div>`).join('');
   // free: the best move and the next one; Pro: all of them
@@ -4072,7 +4125,8 @@ function waiversBody() {
   const posBest = POS.map(p => { const top = R.byH.filter(id => D.U.get(id).pos === p).slice(0, 4); return top.map(id => `<tr><td><strong>${plink(id, esc(D.U.get(id).name))}</strong> <span class="small muted">${p} · ${D.U.get(id).team}</span></td><td>${ownTxt(id)}</td><td>${f1(rosBase(id))}</td><td>${f1(R.sumH(id))}</td><td class="l">${schedStrip(id, weeks, Math.min(H, 6))}</td><td><button type="button" class="btn sm" data-taken="${esc(id)}">Taken</button></td></tr>`).join(''); }).join('');
   const stashCard = R.stashes.length ? `<div class="row-head"><h2>Injured players you’re holding</h2><span class="small muted">Players set to Keep are never suggested as drops. Startable players who’ll be back start on Keep.</span></div>
   <div class="card list">${[...R.stashes].sort((a, b) => b.keep - a.keep || a.rank - b.rank).map(s => {
-    const u = D.U.get(s.id), auto = autoReturnWeek(s.id), set = rwOverride(s.id), w0 = D.season === D.detSeason ? D.detWeek : D.week;
+    const u = D.U.get(s.id), auto = autoReturnWeek(s.id), set = rwOverride(s.id), w0 = D.season === D.detSeason ? D.detWeek : D.week, cite = injCite(s.id);
+    // the dropdown shows one option at a time, so where the week came from is said under his name, not in the box
     const opts = [`<option value="" ${set == null ? 'selected' : ''}>Auto (${auto > 18 ? 'out for season' : 'earliest wk ' + auto})</option>`]
       .concat(Array.from({ length: Math.max(0, 18 - w0) }, (_, i) => w0 + 1 + i).map(w => `<option value="${w}" ${set === w ? 'selected' : ''}>Week ${w}</option>`), `<option value="19" ${set === 19 ? 'selected' : ''}>Out for season</option>`).join('');
     const W = state.waivers;
@@ -4083,7 +4137,7 @@ function waiversBody() {
     const btn = `<div class="seg" role="group" aria-label="Drop suggestions for ${esc(u.name)}">
       <button type="button" data-keepmode="${esc(s.id)}" data-mode="${s.auto ? 'auto' : 'keep'}" aria-pressed="${s.keep}">Keep</button>
       <button type="button" data-keepmode="${esc(s.id)}" data-mode="${s.auto ? 'drop' : 'auto'}" aria-pressed="${!s.keep}">Can drop</button></div>`;
-    return `<div class="item stash"><div class="sinfo">${playerIdentity(u, { size: 'sm', sub: ' ' + injPill(D.M[s.id]), after: `<span class="small muted">${s.prev ? `${f1(s.prev[0])} pts/g over ${s.prev[1]} games in ${D.season - 1}` : `No ${D.season - 1} stats`} · ${u.pos}${s.rank} when healthy (ranked on ${f1(s.rv)} pts/g)</span>` })}</div>
+    return `<div class="item stash"><div class="sinfo">${playerIdentity(u, { size: 'sm', sub: ' ' + injPill(D.M[s.id]), after: `<span class="small muted">${s.prev ? `${f1(s.prev[0])} pts/g over ${s.prev[1]} games in ${D.season - 1}` : `No ${D.season - 1} stats`} · ${u.pos}${s.rank} when healthy (ranked on ${f1(s.rv)} pts/g)</span>${cite ? `<span class="small muted">Earliest return from the news${cite}</span>` : ''}` })}</div>
       <div class="sctl"><label class="small muted" for="rw-${esc(s.id)}">Expected back</label><select class="sel" id="rw-${esc(s.id)}" data-rw="${esc(s.id)}">${opts}</select></div>
       <div class="sstat">${status}</div>
       ${btn}</div>`;
